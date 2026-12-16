@@ -300,9 +300,11 @@ const BillItemsPage = () => {
   // Dark Theme Styles
   const styles = {
     container: {
-      padding: "60px",
+      padding: "16px 18px",
       backgroundColor: "#111827",
-      minHeight: "100vh",
+      borderRadius: "12px",
+      boxSizing: "border-box",
+      width: "100%",
       color: "#f9fafb",
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     },
@@ -310,7 +312,9 @@ const BillItemsPage = () => {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: "25px",
+      flexWrap: "wrap",
+      gap: "12px",
+      marginBottom: "16px",
     },
     headerTitle: {
       display: "flex",
@@ -444,24 +448,23 @@ const BillItemsPage = () => {
       backgroundColor: "#1f2937",
       borderRadius: "8px",
       border: "1px solid #374151",
-      overflow: "auto",
+      overflowX: "auto",
     },
     table: {
       width: "100%",
       borderCollapse: "collapse",
-      minWidth: "1000px",
     },
     th: {
       backgroundColor: "#374151",
-      padding: "15px",
+      padding: "11px 12px",
       textAlign: "left",
-      fontSize: "13px",
+      fontSize: "12.5px",
       fontWeight: "500",
       color: "#f3f4f6",
       borderBottom: "1px solid #4b5563",
     },
     td: {
-      padding: "15px",
+      padding: "11px 12px",
       borderBottom: "1px solid #374151",
       fontSize: "13px",
       color: "#f9fafb",

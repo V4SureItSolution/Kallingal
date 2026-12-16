@@ -209,6 +209,13 @@ const Sidebar = ({ isOpen }) => {
                 </NavLink>
               )}
 
+              {hasPermission("products") && (
+                <NavLink to="/stock-group-summary" style={getLinkStyle}>
+                  <FaChartLine style={styles.icon} />
+                  <span style={styles.text}>Stock Group Summary</span>
+                </NavLink>
+              )}
+
               {hasPermission("category") && (
                 <NavLink to="/type" style={getLinkStyle}>
                   <FaTags style={styles.icon} />

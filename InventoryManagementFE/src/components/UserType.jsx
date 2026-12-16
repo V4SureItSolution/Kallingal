@@ -250,28 +250,30 @@ const UserTypeManager = () => {
 // Dark theme styles
 const styles = {
   container: {
-    minHeight: '100vh',
     backgroundColor: '#0a0e27',
-    padding: '40px 20px',
+    padding: '16px 18px',
+    borderRadius: '12px',
+    boxSizing: 'border-box',
+    width: '100%',
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif'
   },
   card: {
-    maxWidth: '900px',
+    maxWidth: '100%',
     margin: '0 auto',
     backgroundColor: '#1a1f3e',
     borderRadius: '12px',
     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    padding: '30px',
+    padding: '20px',
     border: '1px solid #2a2f4a'
   },
   title: {
-    fontSize: '28px',
+    fontSize: '26px',
     fontWeight: '600',
     color: '#ffffff',
-    marginBottom: '30px',
+    marginBottom: '18px',
     textAlign: 'center',
     borderBottom: '2px solid #2a2f4a',
-    paddingBottom: '15px'
+    paddingBottom: '12px'
   },
   errorMessage: {
     backgroundColor: 'rgba(220, 53, 69, 0.2)',

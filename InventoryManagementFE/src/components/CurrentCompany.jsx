@@ -1057,21 +1057,19 @@ const Company = () => {
       </div>
 
       <style jsx>{`
-        * {
-          margin: 0;
-          padding: 0;
+        .company-wrapper * {
           box-sizing: border-box;
         }
 
         .company-wrapper {
           width: 100%;
-          min-height: 100vh;
+          border-radius: 12px;
           background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1a5e 100%);
-          padding: 40px 20px;
+          padding: 18px 20px;
         }
 
         .company-container {
-          max-width: 1400px;
+          max-width: 100%;
           margin: 0 auto;
           width: 100%;
         }
@@ -1200,7 +1198,6 @@ const Company = () => {
         .companies-table {
           width: 100%;
           border-collapse: collapse;
-          min-width: 900px;
         }
 
         .companies-table thead {
@@ -1210,7 +1207,7 @@ const Company = () => {
         }
 
         .companies-table th {
-          padding: 16px;
+          padding: 12px;
           text-align: left;
           font-weight: 600;
           font-size: 0.9rem;

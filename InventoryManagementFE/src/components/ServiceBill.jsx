@@ -94,20 +94,22 @@ const ServiceBill = () => {
   const baseStyles = {
     container: {
       display: 'grid',
-      gridTemplateColumns: '1fr 350px',
-      gap: '20px',
-      padding: '20px',
-      minHeight: '100vh',
-      background: '#f0f0f0',
+      gridTemplateColumns: 'minmax(0, 1fr) 360px',
+      gap: '16px',
+      padding: '4px',
+      background: 'transparent',
+      alignItems: 'start',
+      boxSizing: 'border-box',
+      width: '100%',
       fontFamily: "'Courier New', monospace",
     },
     productPanel: {
       background: 'white',
-      padding: '20px',
+      padding: '18px',
       borderRadius: '10px',
       boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-      overflow: 'auto',
-      maxHeight: 'calc(100vh - 40px)',
+      minWidth: 0,
+      boxSizing: 'border-box',
     },
     productPanelTitle: {
       marginBottom: '20px',
@@ -299,10 +301,11 @@ const ServiceBill = () => {
       borderRadius: '10px',
       boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
       position: 'sticky',
-      top: '80px',
+      top: '74px',
       height: 'fit-content',
-      maxHeight: 'calc(100vh - 95px)',
-      overflow: 'auto',
+      maxHeight: 'calc(100vh - 90px)',
+      overflowY: 'auto',
+      boxSizing: 'border-box',
     },
     billContainer: {
       padding: '15px',
@@ -1512,7 +1515,7 @@ const ServiceBill = () => {
         <body>
           <div id="billPaper">
             <div class="bill-header">
-              <img src="/avva-logo.jpeg" class="bill-logo" alt="Avva Inventory Logo">
+              <img src="/kallingal-logo.jpeg" class="bill-logo" alt="Avva Inventory Logo">
               <h1>${shopDetails.name}</h1>
               <p>${shopDetails.address}</p>
               <p>${shopDetails.city}</p>
@@ -2128,7 +2131,7 @@ const ServiceBill = () => {
             ref={billPaperRef}
           >
             <div className="bill-header">
-              <img src="/avva-logo.jpeg" alt="Avva Inventory Logo" style={{ maxWidth: '100px', marginBottom: '5px', display: 'block', marginLeft: 'auto', marginRight: 'auto' }} />
+              <img src="/kallingal-logo.jpeg" alt="Avva Inventory Logo" style={{ maxWidth: '100px', marginBottom: '5px', display: 'block', marginLeft: 'auto', marginRight: 'auto' }} />
               <h1 style={baseStyles.billHeaderH1}>{shopDetails.name}</h1>
               <p style={baseStyles.billHeaderP}>{shopDetails.address}</p>
               <p style={baseStyles.billHeaderP}>{shopDetails.city}</p>

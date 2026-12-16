@@ -1429,16 +1429,17 @@ const getStatusBadgeStyle = (status) => {
 
 const styles = {
   container: {
-    padding: "20px",
+    padding: "6px 4px",
     backgroundColor: "#0f172a",
-    minHeight: "100vh",
+    width: "100%",
+    boxSizing: "border-box",
     fontFamily: "system-ui, -apple-system, sans-serif"
   },
   headerCard: {
     backgroundColor: "#1e293b",
-    padding: "24px",
-    borderRadius: "16px",
-    marginBottom: "20px",
+    padding: "16px 18px",
+    borderRadius: "12px",
+    marginBottom: "16px",
     border: "1px solid #334155",
     boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.3)"
   },

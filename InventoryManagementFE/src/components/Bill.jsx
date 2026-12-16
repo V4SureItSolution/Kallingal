@@ -22,7 +22,6 @@ const Bill = () => {
   const [customerGST, setCustomerGST] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [customerType, setCustomerType] = useState('external'); // 'internal' or 'external'
-  const [customerDiscount, setCustomerDiscount] = useState(0); // Default discount for customer type
 
   // Vehicle information
   const [vehicleName, setVehicleName] = useState('');
@@ -72,7 +71,6 @@ const Bill = () => {
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const [savedBillId, setSavedBillId] = useState(null);
   const [fetchingCustomer, setFetchingCustomer] = useState(false);
-  const [isDraftInitialized, setIsDraftInitialized] = useState(false);
 
   // Shop details (will be overridden by selected company)
   const defaultShopDetails = {
@@ -88,6 +86,7 @@ const Bill = () => {
   // Refs
   const billPaperRef = useRef(null);
   const downloadLinkRef = useRef(null);
+  const resetBillFormRef = useRef(() => {});
 
 
 
@@ -95,41 +94,77 @@ const Bill = () => {
   const baseStyles = {
     container: {
       display: 'grid',
-      gridTemplateColumns: 'minmax(0, 1fr) 400px',
-      gap: '24px',
-      padding: '8px 4px 24px 4px',
+      gridTemplateColumns: 'minmax(0, 1fr) 380px',
+      gap: '18px',
+      padding: '4px 4px 12px 4px',
       width: '100%',
       maxWidth: '100%',
       boxSizing: 'border-box',
-      minHeight: 'calc(100vh - 105px)',
       background: 'transparent',
       alignItems: 'start',
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     },
-    productPanel: {
-      background: 'linear-gradient(145deg, #1e293b, #0f172a)',
-      padding: '24px',
-      borderRadius: '14px',
-      border: '1px solid rgba(255, 255, 255, 0.08)',
-      boxShadow: '0 20px 50px rgba(0, 0, 0, 0.4)',
-      overflowY: 'auto',
-      overflowX: 'hidden',
-      maxHeight: 'calc(100vh - 110px)',
+    leftWorkspace: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '14px',
+      minWidth: 0,
+      boxSizing: 'border-box',
+    },
+    card: {
+      background: 'linear-gradient(145deg, #1e293b, #111827)',
+      padding: '16px 18px',
+      borderRadius: '12px',
+      border: '1px solid #334155',
+      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.28)',
       boxSizing: 'border-box',
       minWidth: 0,
     },
+    headerRow: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '14px',
+    },
     productPanelTitle: {
-      marginTop: 0,
-      marginBottom: '20px',
+      margin: '0 0 6px 0',
       color: '#f8fafc',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-      paddingBottom: '12px',
       fontSize: '22px',
       fontWeight: '700',
-      letterSpacing: '0.3px',
+      letterSpacing: '0.2px',
       display: 'flex',
       alignItems: 'center',
       gap: '10px',
+    },
+    headerMetaRow: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '8px',
+      alignItems: 'center',
+    },
+    metaBadge: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '6px',
+      padding: '4px 10px',
+      borderRadius: '6px',
+      background: '#0f172a',
+      border: '1px solid #334155',
+      fontSize: '12px',
+      color: '#cbd5e1',
+    },
+    cardTitle: {
+      margin: '0 0 14px 0',
+      color: '#f8fafc',
+      fontSize: '15px',
+      fontWeight: '700',
+      paddingBottom: '10px',
+      borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: '8px',
     },
     toastContainer: {
       position: 'fixed',
@@ -148,7 +183,7 @@ const Bill = () => {
       fontSize: '13px',
       boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
       pointerEvents: 'auto',
-      maxWidth: '320px',
+      maxWidth: '340px',
       display: 'flex',
       alignItems: 'center',
       gap: '8px',
@@ -165,25 +200,23 @@ const Bill = () => {
       color: '#ffffff',
       border: '1px solid rgba(255, 255, 255, 0.2)',
     },
-    searchSection: {
-      background: 'rgba(15, 23, 42, 0.7)',
-      padding: '20px',
-      borderRadius: '12px',
-      marginBottom: '20px',
-      border: '1px solid rgba(99, 102, 241, 0.2)',
-      boxSizing: 'border-box',
+    searchGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
+      gap: '16px',
+      alignItems: 'end',
     },
     searchBox: {
-      marginBottom: '16px',
       position: 'relative',
+      minWidth: 0,
     },
     searchLabel: {
       display: 'block',
-      marginBottom: '8px',
+      marginBottom: '6px',
       fontWeight: '600',
       color: '#94a3b8',
-      fontSize: '12px',
-      letterSpacing: '0.8px',
+      fontSize: '11.5px',
+      letterSpacing: '0.6px',
       textTransform: 'uppercase',
     },
     searchInputWrap: {
@@ -192,11 +225,11 @@ const Bill = () => {
     },
     searchInput: {
       width: '100%',
-      height: '44px',
-      padding: '10px 14px',
+      height: '42px',
+      padding: '8px 14px',
       background: '#0f172a',
       color: '#f8fafc',
-      border: '1.5px solid #334155',
+      border: '1px solid #334155',
       borderRadius: '8px',
       fontSize: '14px',
       fontFamily: "'Inter', sans-serif",
@@ -210,13 +243,14 @@ const Bill = () => {
       top: '50%',
       transform: 'translateY(-50%)',
       color: '#60a5fa',
-      fontSize: '13px',
+      fontSize: '12.5px',
       fontWeight: '600',
       pointerEvents: 'none',
     },
     barcodeGroup: {
       display: 'flex',
       flexDirection: 'column',
+      minWidth: 0,
     },
     barcodeInput: {
       display: 'flex',
@@ -226,11 +260,11 @@ const Bill = () => {
     barcodeField: {
       flex: 1,
       minWidth: 0,
-      height: '44px',
-      padding: '10px 14px',
+      height: '42px',
+      padding: '8px 14px',
       background: '#0f172a',
       color: '#f8fafc',
-      border: '1.5px solid #334155',
+      border: '1px solid #334155',
       borderRadius: '8px',
       fontSize: '14px',
       fontFamily: "'Courier New', monospace",
@@ -239,8 +273,8 @@ const Bill = () => {
       boxSizing: 'border-box',
     },
     barcodeButton: {
-      height: '44px',
-      padding: '0 22px',
+      height: '42px',
+      padding: '0 20px',
       background: 'linear-gradient(135deg, #10b981, #059669)',
       color: 'white',
       border: 'none',
@@ -253,7 +287,7 @@ const Bill = () => {
       justifyContent: 'center',
       whiteSpace: 'nowrap',
       boxSizing: 'border-box',
-      boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
+      boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
       transition: 'all 0.2s ease',
     },
     barcodeButtonDisabled: {
@@ -264,12 +298,12 @@ const Bill = () => {
     },
     searchResults: {
       background: '#1e293b',
-      border: '1px solid #334155',
+      border: '1px solid #475569',
       borderRadius: '10px',
-      maxHeight: '300px',
+      maxHeight: '280px',
       overflowY: 'auto',
       marginTop: '4px',
-      boxShadow: '0 15px 35px rgba(0, 0, 0, 0.7)',
+      boxShadow: '0 15px 35px rgba(0, 0, 0, 0.75)',
       position: 'absolute',
       top: '100%',
       left: 0,
@@ -279,7 +313,7 @@ const Bill = () => {
       boxSizing: 'border-box',
     },
     searchResultItem: {
-      padding: '12px 16px',
+      padding: '11px 14px',
       borderBottom: '1px solid #334155',
       cursor: 'pointer',
       display: 'flex',
@@ -305,27 +339,12 @@ const Bill = () => {
     resultPrice: {
       fontWeight: '700',
       color: '#34d399',
-      fontSize: '16px',
+      fontSize: '15px',
       whiteSpace: 'nowrap',
-    },
-    selectedProducts: {
-      marginTop: '20px',
-    },
-    selectedProductsTitle: {
-      marginTop: 0,
-      marginBottom: '14px',
-      color: '#f8fafc',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-      paddingBottom: '10px',
-      fontSize: '16px',
-      fontWeight: '700',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
     },
     selectedItemsHeader: {
       display: 'grid',
-      gridTemplateColumns: 'minmax(150px, 2fr) 90px 110px 95px 36px',
+      gridTemplateColumns: 'minmax(150px, 2fr) 95px 116px 100px 40px',
       gap: '12px',
       padding: '8px 14px',
       marginBottom: '8px',
@@ -334,36 +353,34 @@ const Bill = () => {
       textTransform: 'uppercase',
       letterSpacing: '0.6px',
       color: '#94a3b8',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+      borderBottom: '1px solid #334155',
       alignItems: 'center',
     },
     noItems: {
       textAlign: 'center',
       color: '#94a3b8',
-      padding: '36px 20px',
-      fontStyle: 'normal',
+      padding: '32px 20px',
       fontSize: '14px',
       background: 'rgba(15, 23, 42, 0.5)',
       border: '1px dashed #334155',
-      borderRadius: '12px',
+      borderRadius: '10px',
       margin: 0,
     },
     selectedItemsList: {
-      maxHeight: '400px',
+      maxHeight: '340px',
       overflowY: 'auto',
     },
     selectedItem: {
       display: 'grid',
-      gridTemplateColumns: 'minmax(150px, 2fr) 90px 110px 95px 36px',
+      gridTemplateColumns: 'minmax(150px, 2fr) 95px 116px 100px 40px',
       gap: '12px',
-      padding: '12px 14px',
+      padding: '11px 14px',
       background: '#0f172a',
-      marginBottom: '10px',
+      marginBottom: '8px',
       borderRadius: '10px',
       alignItems: 'center',
       border: '1px solid #334155',
       boxSizing: 'border-box',
-      transition: 'all 0.2s ease',
     },
     itemInfo: {
       display: 'flex',
@@ -379,14 +396,14 @@ const Bill = () => {
       whiteSpace: 'nowrap',
     },
     itemModel: {
-      fontSize: '11px',
+      fontSize: '11.5px',
       color: '#94a3b8',
       marginTop: '2px',
     },
     itemPrice: {
       fontWeight: '600',
       color: '#cbd5e1',
-      fontSize: '13px',
+      fontSize: '13.5px',
       textAlign: 'right',
       whiteSpace: 'nowrap',
     },
@@ -416,12 +433,11 @@ const Bill = () => {
       background: '#334155',
       color: '#f8fafc',
       fontWeight: '700',
-      fontSize: '16px',
+      fontSize: '15px',
       cursor: 'pointer',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      transition: 'all 0.15s ease',
     },
     qtyBtnPlus: {
       width: '28px',
@@ -431,92 +447,152 @@ const Bill = () => {
       background: 'linear-gradient(135deg, #10b981, #059669)',
       color: '#ffffff',
       fontWeight: '700',
-      fontSize: '16px',
+      fontSize: '15px',
       cursor: 'pointer',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      boxShadow: '0 2px 6px rgba(16, 185, 129, 0.4)',
-      transition: 'all 0.15s ease',
     },
     qtyValue: {
       minWidth: '30px',
       textAlign: 'center',
       color: '#f8fafc',
-      fontFamily: "'Inter', sans-serif",
       fontSize: '14px',
       fontWeight: '700',
       userSelect: 'none',
     },
     removeBtn: {
-      background: 'linear-gradient(135deg, #ef4444, #dc2626)',
-      color: 'white',
-      border: 'none',
+      background: 'rgba(239, 68, 68, 0.16)',
+      color: '#f87171',
+      border: '1px solid rgba(239, 68, 68, 0.35)',
       width: '32px',
       height: '32px',
       borderRadius: '8px',
       cursor: 'pointer',
       fontSize: '16px',
+      fontWeight: '700',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       justifySelf: 'center',
-      transition: 'all 0.2s ease',
-      boxShadow: '0 2px 8px rgba(239, 68, 68, 0.4)',
+    },
+    darkFormGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+      gap: '14px',
+    },
+    darkFieldGroup: {
+      display: 'flex',
+      flexDirection: 'column',
+      minWidth: 0,
+    },
+    darkFieldGroupSpan2: {
+      display: 'flex',
+      flexDirection: 'column',
+      gridColumn: 'span 2',
+      minWidth: 0,
+    },
+    darkLabel: {
+      display: 'block',
+      fontSize: '11.5px',
+      fontWeight: '600',
+      color: '#94a3b8',
+      textTransform: 'uppercase',
+      letterSpacing: '0.4px',
+      marginBottom: '6px',
+    },
+    darkInput: {
+      width: '100%',
+      height: '40px',
+      padding: '8px 12px',
+      background: '#0f172a',
+      border: '1px solid #334155',
+      borderRadius: '8px',
+      color: '#f8fafc',
+      fontSize: '13.5px',
+      fontFamily: "'Inter', sans-serif",
+      boxSizing: 'border-box',
+      outline: 'none',
+    },
+    twoColCards: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: '18px',
+      alignItems: 'start',
+    },
+    discountGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: '12px',
+    },
+    paymentGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: '12px',
+    },
+    summaryStrip: {
+      marginTop: '12px',
+      padding: '10px 12px',
+      borderRadius: '8px',
+      background: '#0f172a',
+      border: '1px solid #334155',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      fontSize: '13px',
+      color: '#cbd5e1',
     },
     billPanel: {
       background: '#ffffff',
       borderRadius: '14px',
-      boxShadow: '0 16px 40px rgba(0, 0, 0, 0.35)',
+      boxShadow: '0 18px 42px rgba(0, 0, 0, 0.35)',
       position: 'sticky',
       top: '80px',
       height: 'fit-content',
-      maxHeight: 'calc(100vh - 110px)',
+      maxHeight: 'calc(100vh - 105px)',
       overflowY: 'auto',
       boxSizing: 'border-box',
       width: '100%',
     },
     billContainer: {
-      padding: '18px',
+      padding: '16px',
       boxSizing: 'border-box',
     },
     billPaper: {
       background: '#ffffff',
-      padding: '16px',
+      padding: '14px',
       border: '1px solid #cbd5e1',
-      boxShadow: '0 2px 8px rgba(15, 23, 42, 0.06)',
-      position: 'relative',
       borderRadius: '10px',
       width: '100%',
       maxWidth: '100%',
       margin: '0 auto',
       boxSizing: 'border-box',
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-      fontSize: '12px',
+      fontSize: '11.5px',
       lineHeight: '1.4',
       color: '#1e293b',
     },
     billHeader: {
       textAlign: 'center',
-      marginBottom: '12px',
+      marginBottom: '10px',
       paddingBottom: '10px',
       borderBottom: '1px dashed #94a3b8',
     },
     billHeaderH1: {
-      fontSize: '16px',
-      letterSpacing: '0.5px',
+      fontSize: '15.5px',
+      letterSpacing: '0.3px',
       margin: '0 0 4px 0',
       color: '#0f172a',
       fontWeight: '700',
     },
     billHeaderP: {
-      fontSize: '11px',
+      fontSize: '10.5px',
       color: '#475569',
-      margin: '2px 0',
+      margin: '1.5px 0',
       lineHeight: '1.35',
     },
     billInfo: {
-      margin: '10px 0',
+      margin: '8px 0',
       padding: '8px 0',
       borderTop: '1px dashed #cbd5e1',
       borderBottom: '1px dashed #cbd5e1',
@@ -525,8 +601,8 @@ const Bill = () => {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: '4px',
-      fontSize: '11.5px',
+      marginBottom: '3px',
+      fontSize: '11px',
       color: '#334155',
     },
     billNumber: {
@@ -535,59 +611,20 @@ const Bill = () => {
       fontFamily: "'Courier New', monospace",
     },
     customerPreviewCard: {
-      margin: '10px 0',
-      padding: '10px 12px',
+      margin: '8px 0',
+      padding: '8px 10px',
       background: '#f8fafc',
-      borderRadius: '8px',
+      borderRadius: '6px',
       border: '1px solid #e2e8f0',
       boxSizing: 'border-box',
-    },
-    customerSection: {
-      margin: '12px 0',
-      padding: '12px',
-      background: '#f8fafc',
-      borderRadius: '8px',
-      border: '1px solid #e2e8f0',
-      boxSizing: 'border-box',
-    },
-    sectionHeading: {
-      fontSize: '11.5px',
-      fontWeight: '700',
-      color: '#1e293b',
-      textTransform: 'uppercase',
-      letterSpacing: '0.5px',
-      marginBottom: '10px',
-    },
-    customerFormGrid: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      gap: '10px',
-    },
-    fieldGroup: {
-      display: 'flex',
-      flexDirection: 'column',
-      minWidth: 0,
-    },
-    fieldGroupFull: {
-      display: 'flex',
-      flexDirection: 'column',
-      gridColumn: '1 / -1',
-      minWidth: 0,
-    },
-    fieldLabel: {
-      display: 'block',
-      fontSize: '11px',
-      fontWeight: '600',
-      color: '#475569',
-      marginBottom: '4px',
     },
     customerRow: {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'flex-start',
-      gap: '10px',
-      marginBottom: '5px',
-      fontSize: '11.5px',
+      gap: '8px',
+      marginBottom: '4px',
+      fontSize: '11px',
     },
     customerLabel: {
       fontWeight: '600',
@@ -600,9 +637,9 @@ const Bill = () => {
       wordBreak: 'break-word',
     },
     customerTypeBadge: {
-      padding: '2px 8px',
+      padding: '2px 7px',
       borderRadius: '4px',
-      fontSize: '10px',
+      fontSize: '9.5px',
       fontWeight: '700',
       textTransform: 'uppercase',
     },
@@ -614,45 +651,18 @@ const Bill = () => {
       background: '#fef3c7',
       color: '#92400e',
     },
-    customerInput: {
-      width: '100%',
-      height: '36px',
-      padding: '6px 10px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      color: '#0f172a',
-      background: '#ffffff',
-      boxSizing: 'border-box',
-      outline: 'none',
-      transition: 'border-color 0.2s',
-    },
-    customerTypeSelect: {
-      width: '100%',
-      height: '36px',
-      padding: '6px 8px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      color: '#0f172a',
-      background: '#ffffff',
-      boxSizing: 'border-box',
-      outline: 'none',
-    },
     billItems: {
-      margin: '12px 0',
+      margin: '10px 0',
     },
     billItemsHeader: {
       display: 'grid',
-      gridTemplateColumns: 'minmax(90px, 2fr) 58px 42px 68px',
+      gridTemplateColumns: 'minmax(85px, 2fr) 56px 38px 66px',
       gap: '6px',
       fontWeight: '700',
-      padding: '7px 8px',
+      padding: '6px 8px',
       borderBottom: '1px solid #334155',
       borderTop: '1px solid #e2e8f0',
-      fontSize: '11px',
+      fontSize: '10.5px',
       background: '#f1f5f9',
       color: '#0f172a',
       borderRadius: '4px 4px 0 0',
@@ -660,7 +670,7 @@ const Bill = () => {
     },
     billItem: {
       display: 'grid',
-      gridTemplateColumns: 'minmax(90px, 2fr) 58px 42px 68px',
+      gridTemplateColumns: 'minmax(85px, 2fr) 56px 38px 66px',
       gap: '6px',
       padding: '6px 8px',
       borderBottom: '1px dotted #cbd5e1',
@@ -671,9 +681,9 @@ const Bill = () => {
     billItemEmpty: {
       textAlign: 'center',
       color: '#64748b',
-      padding: '14px',
+      padding: '12px',
       fontStyle: 'italic',
-      fontSize: '11.5px',
+      fontSize: '11px',
     },
     billItemName: {
       display: 'flex',
@@ -685,189 +695,60 @@ const Bill = () => {
       color: '#64748b',
     },
     billSummary: {
-      margin: '12px 0',
-      padding: '10px 8px 4px',
+      margin: '10px 0',
+      padding: '8px 6px 2px',
       borderTop: '1px solid #334155',
     },
     summaryRow: {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: '6px',
-      fontSize: '12px',
+      marginBottom: '5px',
+      fontSize: '11.5px',
       color: '#334155',
     },
     summaryRowTotal: {
-      fontWeight: '700',
+      fontWeight: '800',
       fontSize: '14px',
       borderTop: '1px dashed #64748b',
-      paddingTop: '8px',
+      paddingTop: '7px',
       marginTop: '6px',
       marginBottom: 0,
       color: '#0f172a',
     },
-    discountSection: {
-      margin: '12px 0',
-      padding: '10px 12px',
-      background: '#eff6ff',
-      borderRadius: '8px',
-      border: '1px solid #bfdbfe',
-      boxSizing: 'border-box',
-    },
-    discountHeader: {
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      cursor: 'pointer',
-    },
-    discountTitle: {
-      fontWeight: '700',
-      color: '#1e40af',
-      fontSize: '12px',
-    },
-    discountToggle: {
-      color: '#2563eb',
-      fontSize: '12px',
-    },
-    discountControls: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      gap: '8px',
-      marginTop: '10px',
-    },
-    discountInput: {
-      height: '34px',
-      padding: '6px 10px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      width: '100%',
-      boxSizing: 'border-box',
-      background: '#ffffff',
-      color: '#0f172a',
-    },
-    discountTypeSelect: {
-      height: '34px',
-      padding: '6px 8px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      width: '100%',
-      boxSizing: 'border-box',
-      background: '#ffffff',
-      color: '#0f172a',
-    },
-    discountAmount: {
-      fontSize: '11.5px',
-      color: '#15803d',
-      fontWeight: '600',
-      marginTop: '8px',
-    },
-    summaryInput: {
-      width: '60px',
-      padding: '4px 6px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '4px',
-      textAlign: 'right',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '11px',
-      marginLeft: '4px',
-      boxSizing: 'border-box',
-    },
-    paymentSection: {
-      margin: '12px 0',
-      padding: '12px',
+    receiptPaymentBox: {
+      margin: '10px 0 0',
+      padding: '8px 10px',
       background: '#f8fafc',
-      borderRadius: '8px',
+      borderRadius: '6px',
       border: '1px solid #e2e8f0',
-      fontSize: '12px',
-      boxSizing: 'border-box',
-    },
-    paymentRow: {
-      display: 'flex',
-      justifyContent: 'space-between',
-      marginBottom: '8px',
-      alignItems: 'center',
-      gap: '10px',
-    },
-    paymentLabel: {
-      fontWeight: '600',
-      color: '#334155',
-      fontSize: '12px',
-    },
-    paymentSelect: {
-      height: '34px',
-      padding: '4px 8px',
-      width: '130px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      background: '#ffffff',
-      color: '#0f172a',
-      boxSizing: 'border-box',
-    },
-    paymentInput: {
-      width: '130px',
-      height: '34px',
-      padding: '4px 10px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      textAlign: 'right',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      background: '#ffffff',
-      color: '#0f172a',
-      boxSizing: 'border-box',
-    },
-    paymentDetails: {
-      margin: '8px 0 10px',
-      padding: '10px',
-      background: '#ffffff',
-      borderRadius: '6px',
-      border: '1px solid #cbd5e1',
-      boxSizing: 'border-box',
-    },
-    paymentDetailsInput: {
-      width: '100%',
-      height: '34px',
-      padding: '6px 10px',
-      marginBottom: '8px',
-      border: '1px solid #cbd5e1',
-      borderRadius: '6px',
-      fontFamily: "'Inter', sans-serif",
-      fontSize: '12px',
-      color: '#0f172a',
-      background: '#ffffff',
-      boxSizing: 'border-box',
+      fontSize: '11px',
     },
     billFooter: {
       textAlign: 'center',
-      marginTop: '14px',
-      paddingTop: '10px',
+      marginTop: '12px',
+      paddingTop: '8px',
       borderTop: '1px dashed #94a3b8',
       fontSize: '10px',
     },
     billFooterP: {
-      margin: '0 0 3px 0',
+      margin: '0 0 2px 0',
       color: '#475569',
     },
     actionButtons: {
       display: 'grid',
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      gap: '10px',
-      marginTop: '16px',
+      gap: '8px',
+      marginTop: '14px',
     },
     whatsappButton: {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       gap: '8px',
-      height: '42px',
+      height: '40px',
       padding: '0 14px',
-      marginTop: '10px',
+      marginTop: '8px',
       background: '#25D366',
       color: 'white',
       border: 'none',
@@ -881,7 +762,7 @@ const Bill = () => {
       boxSizing: 'border-box',
     },
     btn: {
-      height: '40px',
+      height: '38px',
       padding: '0 12px',
       border: 'none',
       borderRadius: '8px',
@@ -902,68 +783,66 @@ const Bill = () => {
       cursor: 'not-allowed',
     },
     btnPrimary: {
-      background: '#2563eb',
+      background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
       color: 'white',
     },
     btnSuccess: {
-      background: '#16a34a',
+      background: 'linear-gradient(135deg, #16a34a, #15803d)',
       color: 'white',
     },
     btnDanger: {
-      background: '#dc2626',
+      background: 'linear-gradient(135deg, #dc2626, #b91c1c)',
       color: 'white',
     },
     btnSecondary: {
-      background: '#475569',
+      background: '#334155',
       color: 'white',
     },
     btnInfo: {
-      background: '#0891b2',
+      background: 'linear-gradient(135deg, #0891b2, #0e7490)',
       color: 'white',
-    },
-    btnWarning: {
-      background: '#f59e0b',
-      color: '#1e293b',
     },
     downloadLink: {
       display: 'none',
     },
     companySelector: {
-      marginBottom: '18px',
-      padding: '12px 16px',
-      background: 'rgba(15, 23, 42, 0.7)',
-      border: '1px solid rgba(99, 102, 241, 0.28)',
-      borderRadius: '10px',
+      position: 'relative',
+      minWidth: '240px',
+      padding: '9px 14px',
+      background: '#0f172a',
+      border: '1px solid #334155',
+      borderRadius: '8px',
       cursor: 'pointer',
       color: '#f8fafc',
       boxSizing: 'border-box',
     },
     companyName: {
-      fontWeight: '700',
+      fontWeight: '600',
       color: '#60a5fa',
-      fontSize: '14px',
+      fontSize: '13.5px',
     },
     companyDropdown: {
-      marginTop: '10px',
+      position: 'absolute',
+      top: 'calc(100% + 6px)',
+      right: 0,
+      left: 0,
       padding: '6px',
       background: '#1e293b',
-      border: '1px solid #334155',
+      border: '1px solid #475569',
       borderRadius: '8px',
-      maxHeight: '200px',
+      maxHeight: '220px',
       overflowY: 'auto',
-      boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+      boxShadow: '0 14px 30px rgba(0,0,0,0.6)',
+      zIndex: 1000,
     },
     companyOption: {
-      padding: '9px 12px',
+      padding: '8px 12px',
       cursor: 'pointer',
       borderBottom: '1px solid #334155',
       color: '#f8fafc',
-      fontSize: '13.5px',
+      fontSize: '13px',
       borderRadius: '6px',
       transition: 'background 0.2s',
-    },
-    companyOptionHover: {
-      background: '#334155',
     },
   };
 
@@ -1045,12 +924,17 @@ const Bill = () => {
     const day = String(now.getDate()).padStart(2, '0');
 
     const randomChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let random = '';
-    for (let i = 0; i < 8; i++) {
-      random += randomChars.charAt(Math.floor(Math.random() * randomChars.length));
-    }
-
-    setBillNumber(`BT-${year}${month}${day}-${random}`);
+    setBillNumber(prev => {
+      let nextNumber = '';
+      do {
+        let random = '';
+        for (let i = 0; i < 8; i++) {
+          random += randomChars.charAt(Math.floor(Math.random() * randomChars.length));
+        }
+        nextNumber = `BT-${year}${month}${day}-${random}`;
+      } while (nextNumber === prev);
+      return nextNumber;
+    });
   };
 
   // Update date and time
@@ -1060,101 +944,26 @@ const Bill = () => {
     setCurrentTime(formatTime(now));
   };
 
-  // Initialize and restore draft bill on mount
+  // Initialize fresh bill form on mount (do not restore stale draft data)
   useEffect(() => {
+    localStorage.removeItem('active_draft_bill');
     generateBillNumber();
     updateDateTime();
 
-    const savedDraft = localStorage.getItem('active_draft_bill');
-    if (savedDraft) {
-      try {
-        const draft = JSON.parse(savedDraft);
-        if (draft.selectedProducts && Array.isArray(draft.selectedProducts) && draft.selectedProducts.length > 0) {
-          setSelectedProducts(draft.selectedProducts);
-          if (draft.customerName !== undefined) setCustomerName(draft.customerName);
-          if (draft.customerPhone !== undefined) setCustomerPhone(draft.customerPhone);
-          if (draft.customerEmail !== undefined) setCustomerEmail(draft.customerEmail);
-          if (draft.customerGST !== undefined) setCustomerGST(draft.customerGST);
-          if (draft.customerAddress !== undefined) setCustomerAddress(draft.customerAddress);
-          if (draft.customerType !== undefined) setCustomerType(draft.customerType);
-          if (draft.customerDiscount !== undefined) setCustomerDiscount(draft.customerDiscount);
-          if (draft.vehicleName !== undefined) setVehicleName(draft.vehicleName);
-          if (draft.vehicleNumber !== undefined) setVehicleNumber(draft.vehicleNumber);
-          if (draft.discount !== undefined) setDiscount(draft.discount);
-          if (draft.discountType !== undefined) setDiscountType(draft.discountType);
-          if (draft.manualDiscount !== undefined) setManualDiscount(draft.manualDiscount);
-          if (draft.tax !== undefined) setTax(draft.tax);
-          if (draft.taxType !== undefined) setTaxType(draft.taxType);
-          if (draft.paidAmount !== undefined) setPaidAmount(draft.paidAmount);
-          if (draft.paymentMethod !== undefined) setPaymentMethod(draft.paymentMethod);
-          if (draft.paymentStatus !== undefined) setPaymentStatus(draft.paymentStatus);
-          if (draft.cashReceived !== undefined) setCashReceived(draft.cashReceived);
-          if (draft.cardNumber !== undefined) setCardNumber(draft.cardNumber);
-          if (draft.cardHolderName !== undefined) setCardHolderName(draft.cardHolderName);
-          if (draft.upiId !== undefined) setUpiId(draft.upiId);
-          if (draft.transactionId !== undefined) setTransactionId(draft.transactionId);
-          if (draft.bankName !== undefined) setBankName(draft.bankName);
-          if (draft.chequeNumber !== undefined) setChequeNumber(draft.chequeNumber);
-          if (draft.billNumber) setBillNumber(draft.billNumber);
-
-          setSuccess('Restored active draft bill!');
-          setTimeout(() => setSuccess(''), 2500);
-        }
-      } catch (err) {
-        console.error('Failed to restore draft bill:', err);
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        resetBillFormRef.current();
       }
-    }
+    };
 
-    setIsDraftInitialized(true);
-
+    window.addEventListener('pageshow', handlePageShow);
     const interval = setInterval(updateDateTime, 60000);
-    return () => clearInterval(interval);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      clearInterval(interval);
+    };
   }, []);
-
-  // Save active draft bill to localStorage on state changes
-  useEffect(() => {
-    if (!isDraftInitialized) return;
-
-    if (selectedProducts.length > 0 || customerPhone || vehicleNumber || (customerName && customerName !== 'Walk-in Customer')) {
-      const draftData = {
-        selectedProducts,
-        customerName,
-        customerPhone,
-        customerEmail,
-        customerGST,
-        customerAddress,
-        customerType,
-        customerDiscount,
-        vehicleName,
-        vehicleNumber,
-        discount,
-        discountType,
-        manualDiscount,
-        tax,
-        taxType,
-        paidAmount,
-        paymentMethod,
-        paymentStatus,
-        cashReceived,
-        cardNumber,
-        cardHolderName,
-        upiId,
-        transactionId,
-        bankName,
-        chequeNumber,
-        billNumber
-      };
-      localStorage.setItem('active_draft_bill', JSON.stringify(draftData));
-    } else {
-      localStorage.removeItem('active_draft_bill');
-    }
-  }, [
-    isDraftInitialized, selectedProducts, customerName, customerPhone, customerEmail,
-    customerGST, customerAddress, customerType, customerDiscount, vehicleName,
-    vehicleNumber, discount, discountType, manualDiscount, tax, taxType,
-    paidAmount, paymentMethod, paymentStatus, cashReceived, cardNumber,
-    cardHolderName, upiId, transactionId, bankName, chequeNumber, billNumber
-  ]);
 
   // Search products with debounce (triggers immediately after typing 1 letter)
   useEffect(() => {
@@ -1185,11 +994,9 @@ const Bill = () => {
   useEffect(() => {
     if (!manualDiscount) {
       if (customerType === 'internal') {
-        setCustomerDiscount(10); // 10% discount for internal customers
         setDiscount(10);
         setDiscountType('percentage');
       } else {
-        setCustomerDiscount(0);
         setDiscount(0);
         setDiscountType('percentage');
       }
@@ -1316,16 +1123,11 @@ const Bill = () => {
       }
       
       @media screen {
-        #billPaper input,
-        #billPaper select,
-        #billPaper button {
-          display: block;
-        }
         .bill-page-container {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) 400px;
+          grid-template-columns: minmax(0, 1fr) 380px;
         }
-        @media (max-width: 1120px) {
+        @media (max-width: 1180px) {
           .bill-page-container {
             grid-template-columns: 1fr !important;
           }
@@ -1333,14 +1135,18 @@ const Bill = () => {
             position: static !important;
             max-height: none !important;
           }
-          .bill-product-panel {
-            max-height: none !important;
-          }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 860px) {
+          .bill-search-grid,
+          .bill-two-col-cards,
           .bill-customer-grid {
             grid-template-columns: 1fr !important;
           }
+          .bill-field-span2 {
+            grid-column: auto !important;
+          }
+        }
+        @media (max-width: 640px) {
           .bill-selected-header {
             display: none !important;
           }
@@ -1743,16 +1549,6 @@ const Bill = () => {
       const response = await api.post('/billing/bills', billData);
 
       if (response.data.success) {
-        setSuccess('Bill saved successfully!');
-        setSavedBillId(response.data.billId);
-        setBillNumber(response.data.billNumber); // Update with actual bill number from backend
-        setLastGeneratedBill({
-          billNumber: response.data.billNumber,
-          customerPhone: customerPhone,
-          customerName: customerName
-        });
-        setShowWhatsApp(true);
-        setBillSaved(true);
         localStorage.removeItem('active_draft_bill');
 
         return {
@@ -1772,7 +1568,8 @@ const Bill = () => {
   };
 
   // Generate HTML content for bill with updated shop details
-  const generateBillHTML = () => {
+  const generateBillHTML = (billNoOverride = billNumber) => {
+    const resolvedBillNumber = billNoOverride || billNumber;
     const subtotal = calculateSubtotal();
     const discountAmount = calculateDiscountAmount();
     const taxAmount = calculateTaxAmount();
@@ -1785,7 +1582,7 @@ const Bill = () => {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Bill - ${billNumber}</title>
+          <title>Bill - ${resolvedBillNumber}</title>
           <meta charset="UTF-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <style>
@@ -2034,7 +1831,7 @@ const Bill = () => {
         <body>
           <div id="billPaper">
             <div class="bill-header">
-              <img src="/avva-logo.jpeg" class="bill-logo" alt="Avva Inventory Logo">
+              <img src="/kallingal-logo.jpeg" class="bill-logo" alt="Avva Inventory Logo">
               <h1>${shopDetails.name}</h1>
               <p>${shopDetails.address}</p>
               <p>${shopDetails.city}</p>
@@ -2045,7 +1842,7 @@ const Bill = () => {
             <div class="bill-info">
               <div class="bill-info-row">
                 <span>Bill No:</span>
-                <span class="bill-number">${billNumber}</span>
+                <span class="bill-number">${resolvedBillNumber}</span>
               </div>
               <div class="bill-info-row">
                 <span>Date:</span>
@@ -2231,7 +2028,8 @@ const Bill = () => {
   };
 
   // Download bill as HTML file
-  const downloadBill = () => {
+  const downloadBill = (billNoOverride = billNumber) => {
+    const resolvedBillNumber = billNoOverride || billNumber;
     const subtotal = calculateSubtotal();
     if (subtotal === 0) {
       setError('No items with quantity > 0 to download!');
@@ -2239,22 +2037,19 @@ const Bill = () => {
       return;
     }
 
-    const billHTML = generateBillHTML();
+    const billHTML = generateBillHTML(resolvedBillNumber);
     const blob = new Blob([billHTML], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Bill_${billNumber.replace(/[\/\\]/g, '-')}.html`;
+    link.download = `Bill_${resolvedBillNumber.replace(/[\/\\]/g, '-')}.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-
-    setSuccess('Bill downloaded successfully!');
-    setTimeout(() => setSuccess(''), 3000);
   };
 
-  // Handle payment completion - Save to DB then download/print
+  // Handle payment completion - Save to DB, download, then reset for next bill
   const handlePaymentComplete = async () => {
     const subtotal = calculateSubtotal();
     if (subtotal === 0) {
@@ -2267,12 +2062,12 @@ const Bill = () => {
     const savedData = await saveBillToDatabase();
 
     if (savedData) {
-      // Then download the bill
-      downloadBill();
+      downloadBill(savedData.billNumber);
+      resetBillForm(`Bill ${savedData.billNumber} saved & downloaded! Ready for new bill.`);
     }
   };
 
-  // Handle print - Save to DB then print
+  // Handle print - Save to DB, print, then reset for next bill
   const handlePrint = async () => {
     const subtotal = calculateSubtotal();
     if (subtotal === 0) {
@@ -2285,9 +2080,11 @@ const Bill = () => {
     const savedData = await saveBillToDatabase();
 
     if (savedData) {
-      // Then print
-      // Get the bill content
-      const billContent = billPaperRef.current.outerHTML;
+      const previousBillNumber = billNumber;
+      let billContent = billPaperRef.current ? billPaperRef.current.outerHTML : '';
+      if (previousBillNumber && savedData.billNumber) {
+        billContent = billContent.split(previousBillNumber).join(savedData.billNumber);
+      }
 
       // Create a new window for printing
       const printWindow = window.open('', '_blank');
@@ -2297,7 +2094,7 @@ const Bill = () => {
           <!DOCTYPE html>
           <html>
             <head>
-              <title>Bill - ${billNumber}</title>
+              <title>Bill - ${savedData.billNumber}</title>
               <meta charset="UTF-8">
               <meta name="viewport" content="width=device-width, initial-scale=1.0">
               <style>
@@ -2483,9 +2280,11 @@ const Bill = () => {
           </html>
         `);
         printWindow.document.close();
+        resetBillForm(`Bill ${savedData.billNumber} saved and sent to print! Ready for new bill.`);
       } else {
-        setError('Pop-up blocked! Please allow pop-ups for this site to print.');
-        setTimeout(() => setError(''), 3000);
+        resetBillForm();
+        setError(`Bill ${savedData.billNumber} saved, but print pop-up was blocked. Please allow pop-ups.`);
+        setTimeout(() => setError(''), 4000);
       }
     }
   };
@@ -2561,45 +2360,58 @@ const Bill = () => {
     setTimeout(() => setSuccess(''), 3000);
   };
 
+  // Reset entire bill form to a fresh, blank state
+  const resetBillForm = (successMessage = '') => {
+    localStorage.removeItem('active_draft_bill');
+    setSearchQuery('');
+    setSearchResults([]);
+    setSelectedProducts([]);
+    setBarcode('');
+    setCustomerName('Walk-in Customer');
+    setCustomerPhone('');
+    setCustomerEmail('');
+    setCustomerGST('');
+    setCustomerAddress('');
+    setCustomerType('external');
+    setVehicleName('');
+    setVehicleNumber('');
+    setDiscount(0);
+    setDiscountType('percentage');
+    setManualDiscount(false);
+    setShowDiscountInput(false);
+    setTax(0);
+    setTaxType('percentage');
+    setPaidAmount(0);
+    setCashReceived(0);
+    setPaymentMethod('cash');
+    setPaymentStatus('pending');
+    setCardNumber('');
+    setCardHolderName('');
+    setUpiId('');
+    setTransactionId('');
+    setBankName('');
+    setChequeNumber('');
+    setFetchingCustomer(false);
+    setError('');
+    setBillSaved(false);
+    setShowWhatsApp(false);
+    setLastGeneratedBill(null);
+    setSavedBillId(null);
+    updateDateTime();
+    generateBillNumber();
+
+    if (successMessage) {
+      setSuccess(successMessage);
+      setTimeout(() => setSuccess(''), 3500);
+    }
+  };
+
+  resetBillFormRef.current = resetBillForm;
+
   // Clear/delete draft bill
   const clearBill = (confirmUser = true) => {
     if (!confirmUser || window.confirm('Are you sure you want to delete this draft bill? All added items and quantities will be removed.')) {
-      localStorage.removeItem('active_draft_bill');
-      setSelectedProducts([]);
-      setCustomerName('Walk-in Customer');
-      setCustomerPhone('');
-      setCustomerEmail('');
-      setCustomerGST('');
-      setCustomerAddress('');
-      setCustomerType('external');
-      setCustomerDiscount(0);
-      setVehicleName('');
-      setVehicleNumber('');
-      setDiscount(0);
-      setDiscountType('percentage');
-      setManualDiscount(false);
-      setTax(0);
-      setTaxType('percentage');
-      setPaidAmount(0);
-      setCashReceived(0);
-      setPaymentMethod('cash');
-      setPaymentStatus('pending');
-      setCardNumber('');
-      setCardHolderName('');
-      setUpiId('');
-      setTransactionId('');
-      setBankName('');
-      setChequeNumber('');
-      setError('');
-      if (confirmUser) {
-        setSuccess('Draft bill deleted');
-        setTimeout(() => setSuccess(''), 2000);
-      }
-      setBillSaved(false);
-      setShowWhatsApp(false);
-      setLastGeneratedBill(null);
-      setSavedBillId(null);
-      generateBillNumber();
+      resetBillForm(confirmUser ? 'Bill form cleared' : '');
     }
   };
 
@@ -2680,104 +2492,65 @@ const Bill = () => {
   };
 
   return (
-    <div style={baseStyles.container} className="bill-page-container">
-      {/* Left Panel - Product Selection */}
-      <div style={baseStyles.productPanel} className="no-print bill-product-panel">
-        <h2 style={baseStyles.productPanelTitle}>🧾 Create New Bill</h2>
-
-        {/* Company Selector */}
-        {companies.length > 0 && (
-          <div style={baseStyles.companySelector}>
-            <div
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
-              onClick={() => setShowCompanySelector(!showCompanySelector)}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                🏢 <span style={baseStyles.companyName}>
-                  {selectedCompany ? selectedCompany.name : 'Select Company'}
-                </span>
-              </span>
-              <span style={{ fontSize: '12px', color: '#94a3b8' }}>{showCompanySelector ? '▲' : '▼'}</span>
-            </div>
-            {showCompanySelector && (
-              <div style={baseStyles.companyDropdown}>
-                {companies.map(company => (
-                  <div
-                    key={company.id}
-                    style={baseStyles.companyOption}
-                    onClick={() => handleCompanySelect(company)}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#334155'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                  >
-                    {company.name}
-                  </div>
-                ))}
-              </div>
-            )}
+    <>
+      {/* Floating Toast Notification Container (Prevents page layout shifting) */}
+      <div style={baseStyles.toastContainer} className="no-print">
+        {error && (
+          <div style={{ ...baseStyles.alert, ...baseStyles.alertError }}>
+            ⚠️ {error}
           </div>
         )}
+        {success && (
+          <div style={{ ...baseStyles.alert, ...baseStyles.alertSuccess }}>
+            ✅ {success}
+          </div>
+        )}
+      </div>
 
-        {/* Floating Toast Notification Container (Prevents page layout shifting) */}
-        <div style={baseStyles.toastContainer}>
-          {error && (
-            <div style={{ ...baseStyles.alert, ...baseStyles.alertError }}>
-              ⚠️ {error}
-            </div>
-          )}
-          {success && (
-            <div style={{ ...baseStyles.alert, ...baseStyles.alertSuccess }}>
-              ✅ {success}
-            </div>
-          )}
-        </div>
+      <div style={baseStyles.container} className="bill-page-container">
+        {/* Left Workspace - Structured Cards */}
+        <div style={baseStyles.leftWorkspace} className="no-print bill-product-panel">
+          {/* Header & Company Selector Card */}
+          <div style={baseStyles.card}>
+            <div style={baseStyles.headerRow}>
+              <div>
+                <h2 style={baseStyles.productPanelTitle}>🧾 Create New Bill</h2>
+                <div style={baseStyles.headerMetaRow}>
+                  <span style={baseStyles.metaBadge}>
+                    Bill No: <strong style={{ color: '#60a5fa', fontFamily: "'Courier New', monospace" }}>{billNumber}</strong>
+                  </span>
+                  <span style={baseStyles.metaBadge}>📅 {currentDate}</span>
+                  <span style={baseStyles.metaBadge}>🕒 {currentTime}</span>
+                  <span style={baseStyles.metaBadge}>👤 {createdBy}</span>
+                </div>
+              </div>
 
-        <div style={baseStyles.searchSection}>
-          <div style={baseStyles.searchBox}>
-            <label style={baseStyles.searchLabel}>🔍 Search Products</label>
-            <div style={baseStyles.searchInputWrap}>
-              <input
-                type="text"
-                style={baseStyles.searchInput}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Type product name or model..."
-                autoComplete="off"
-                onFocus={(e) => {
-                  e.target.style.borderColor = '#60a5fa';
-                  if (searchQuery.trim().length >= 1) searchProducts();
-                }}
-                onBlur={(e) => e.target.style.borderColor = '#334155'}
-              />
-              {searchLoading && <div style={baseStyles.searchLoading}>Searching...</div>}
-
-              {/* Search Dropdown Floating overlay directly under input */}
-              {searchQuery.trim().length >= 1 && (
-                <div style={baseStyles.searchResults}>
-                  {searchLoading ? (
-                    <div style={{ padding: '14px', textAlign: 'center', color: '#60a5fa', fontSize: '13px' }}>
-                      Searching products...
-                    </div>
-                  ) : searchResults.length > 0 ? (
-                    searchResults.map(product => (
-                      <div
-                        key={product.id}
-                        style={baseStyles.searchResultItem}
-                        onClick={() => addProductToBill(product)}
-                        onMouseEnter={(e) => e.currentTarget.style.background = '#334155'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                      >
-                        <div style={baseStyles.resultInfo}>
-                          <div style={baseStyles.resultName}>{product.name}</div>
-                          <div style={baseStyles.resultDetails}>
-                            {product.model ? `${product.model} | ` : ''}Stock: <span style={{ color: product.quantity > 0 ? '#34d399' : '#f87171', fontWeight: 'bold' }}>{product.quantity}</span>
-                          </div>
+              {companies.length > 0 && (
+                <div style={baseStyles.companySelector}>
+                  <div
+                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
+                    onClick={() => setShowCompanySelector(!showCompanySelector)}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                      🏢 <span style={baseStyles.companyName}>
+                        {selectedCompany ? selectedCompany.name : 'Select Company'}
+                      </span>
+                    </span>
+                    <span style={{ fontSize: '12px', color: '#94a3b8' }}>{showCompanySelector ? '▲' : '▼'}</span>
+                  </div>
+                  {showCompanySelector && (
+                    <div style={baseStyles.companyDropdown}>
+                      {companies.map(company => (
+                        <div
+                          key={company.id}
+                          style={baseStyles.companyOption}
+                          onClick={() => handleCompanySelect(company)}
+                          onMouseEnter={(e) => e.currentTarget.style.background = '#334155'}
+                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        >
+                          {company.name}
                         </div>
-                        <div style={baseStyles.resultPrice}>₹{product.sellPrice}</div>
-                      </div>
-                    ))
-                  ) : (
-                    <div style={{ padding: '14px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                      No products found matching "{searchQuery}"
+                      ))}
                     </div>
                   )}
                 </div>
@@ -2785,306 +2558,297 @@ const Bill = () => {
             </div>
           </div>
 
-          <div style={baseStyles.barcodeGroup}>
-            <label style={baseStyles.searchLabel}>📱 Barcode Scan</label>
-            <div style={baseStyles.barcodeInput}>
-              <input
-                type="text"
-                style={baseStyles.barcodeField}
-                value={barcode}
-                onChange={(e) => setBarcode(e.target.value)}
-                onKeyPress={handleBarcodeKeyPress}
-                placeholder="Scan or enter barcode..."
-                onFocus={(e) => e.target.style.borderColor = '#34d399'}
-                onBlur={(e) => e.target.style.borderColor = '#334155'}
-              />
-              <button
-                style={{
-                  ...baseStyles.barcodeButton,
-                  ...(loading ? baseStyles.barcodeButtonDisabled : {})
-                }}
-                onClick={getProductByBarcode}
-                disabled={loading}
-              >
-                {loading ? 'Adding...' : 'Add'}
-              </button>
+          {/* Search & Barcode Card */}
+          <div style={baseStyles.card}>
+            <div style={baseStyles.cardTitle}>
+              <span>🔍 Add Products</span>
+              <span style={{ fontSize: '12px', fontWeight: '500', color: '#94a3b8' }}>
+                Search by name or scan barcode
+              </span>
             </div>
-          </div>
-        </div>
 
-        <div style={baseStyles.selectedProducts}>
-          <h3 style={baseStyles.selectedProductsTitle}>
-            🛒 Current Bill Items ({activeProducts.length} active / {selectedProducts.length} total)
-          </h3>
-          {selectedProducts.length > 0 && (
-            <div style={baseStyles.selectedItemsHeader} className="bill-selected-header">
-              <span>Product</span>
-              <span style={{ textAlign: 'right' }}>Price</span>
-              <span style={{ textAlign: 'center' }}>Qty</span>
-              <span style={{ textAlign: 'right' }}>Total</span>
-              <span style={{ textAlign: 'center' }}></span>
-            </div>
-          )}
-          <div style={baseStyles.selectedItemsList}>
-            {selectedProducts.length === 0 ? (
-              <p style={baseStyles.noItems}>No items added yet. Search or scan products to add.</p>
-            ) : (
-              selectedProducts.map(product => (
-                <div
-                  key={product.id}
-                  style={baseStyles.selectedItem}
-                  className="bill-selected-item"
-                >
-                  <div style={baseStyles.itemInfo}>
-                    <span style={baseStyles.itemName}>{product.name}</span>
-                    <span style={baseStyles.itemModel}>
-                      {product.model ? `${product.model} • ` : ''}Stock: {product.maxQuantity}
-                    </span>
-                  </div>
-                  <div style={baseStyles.itemPrice}>₹{product.sellPrice}</div>
+            <div style={baseStyles.searchGrid} className="bill-search-grid">
+              <div style={baseStyles.searchBox}>
+                <label style={baseStyles.searchLabel}>Search Products</label>
+                <div style={baseStyles.searchInputWrap}>
+                  <input
+                    type="text"
+                    style={baseStyles.searchInput}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Type product name or model..."
+                    autoComplete="off"
+                    onFocus={(e) => {
+                      e.target.style.borderColor = '#60a5fa';
+                      if (searchQuery.trim().length >= 1) searchProducts();
+                    }}
+                    onBlur={(e) => e.target.style.borderColor = '#334155'}
+                  />
+                  {searchLoading && <div style={baseStyles.searchLoading}>Searching...</div>}
 
-                  {/* Clean Modern Quantity Stepper without legacy spinners or badges */}
-                  <div style={baseStyles.qtyStepper}>
-                    <button
-                      type="button"
-                      style={baseStyles.qtyBtnMinus}
-                      onClick={() => {
-                        if (product.quantity <= 1) {
-                          removeProduct(product.id);
-                        } else {
-                          updateQuantity(product.id, product.quantity - 1);
-                        }
-                      }}
-                      title={product.quantity <= 1 ? "Remove item" : "Decrease quantity"}
-                    >
-                      −
-                    </button>
-                    <span style={baseStyles.qtyValue}>{product.quantity}</span>
-                    <button
-                      type="button"
-                      style={{
-                        ...baseStyles.qtyBtnPlus,
-                        opacity: product.quantity >= product.maxQuantity ? 0.4 : 1,
-                        cursor: product.quantity >= product.maxQuantity ? 'not-allowed' : 'pointer'
-                      }}
-                      onClick={() => updateQuantity(product.id, Math.min(product.maxQuantity, product.quantity + 1))}
-                      disabled={product.quantity >= product.maxQuantity}
-                      title="Increase quantity"
-                    >
-                      +
-                    </button>
-                  </div>
+                  {searchQuery.trim().length >= 1 && (
+                    <div style={baseStyles.searchResults}>
+                      {searchLoading ? (
+                        <div style={{ padding: '14px', textAlign: 'center', color: '#60a5fa', fontSize: '13px' }}>
+                          Searching products...
+                        </div>
+                      ) : searchResults.length > 0 ? (
+                        searchResults.map(product => (
+                          <div
+                            key={product.id}
+                            style={baseStyles.searchResultItem}
+                            onClick={() => addProductToBill(product)}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#334155'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <div style={baseStyles.resultInfo}>
+                              <div style={baseStyles.resultName}>{product.name}</div>
+                              <div style={baseStyles.resultDetails}>
+                                {product.model ? `${product.model} | ` : ''}Stock: <span style={{ color: product.quantity > 0 ? '#34d399' : '#f87171', fontWeight: 'bold' }}>{product.quantity}</span>
+                              </div>
+                            </div>
+                            <div style={baseStyles.resultPrice}>₹{product.sellPrice}</div>
+                          </div>
+                        ))
+                      ) : (
+                        <div style={{ padding: '14px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                          No products found matching "{searchQuery}"
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
 
-                  <div style={baseStyles.itemTotal}>₹{product.total.toFixed(2)}</div>
+              <div style={baseStyles.barcodeGroup}>
+                <label style={baseStyles.searchLabel}>Barcode Scan</label>
+                <div style={baseStyles.barcodeInput}>
+                  <input
+                    type="text"
+                    style={baseStyles.barcodeField}
+                    value={barcode}
+                    onChange={(e) => setBarcode(e.target.value)}
+                    onKeyPress={handleBarcodeKeyPress}
+                    placeholder="Scan or enter barcode..."
+                    onFocus={(e) => e.target.style.borderColor = '#34d399'}
+                    onBlur={(e) => e.target.style.borderColor = '#334155'}
+                  />
                   <button
                     type="button"
-                    style={baseStyles.removeBtn}
-                    onClick={() => removeProduct(product.id)}
-                    onMouseEnter={(e) => e.currentTarget.style.background = 'linear-gradient(135deg, #f43f5e, #e11d48)'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)'}
-                    title="Remove item"
+                    style={{
+                      ...baseStyles.barcodeButton,
+                      ...(loading ? baseStyles.barcodeButtonDisabled : {})
+                    }}
+                    onClick={getProductByBarcode}
+                    disabled={loading}
                   >
-                    ×
+                    {loading ? 'Adding...' : 'Add'}
                   </button>
                 </div>
-              ))
+              </div>
+            </div>
+          </div>
+
+          {/* Current Bill Items Card */}
+          <div style={baseStyles.card}>
+            <div style={baseStyles.cardTitle}>
+              <span>🛒 Current Bill Items</span>
+              <span style={{ fontSize: '12px', fontWeight: '600', color: '#60a5fa' }}>
+                {activeProducts.length} active / {selectedProducts.length} total
+              </span>
+            </div>
+
+            {selectedProducts.length > 0 && (
+              <div style={baseStyles.selectedItemsHeader} className="bill-selected-header">
+                <span>Product</span>
+                <span style={{ textAlign: 'right' }}>Price</span>
+                <span style={{ textAlign: 'center' }}>Qty</span>
+                <span style={{ textAlign: 'right' }}>Total</span>
+                <span style={{ textAlign: 'center' }}>Action</span>
+              </div>
+            )}
+
+            <div style={baseStyles.selectedItemsList}>
+              {selectedProducts.length === 0 ? (
+                <p style={baseStyles.noItems}>No items added yet. Search or scan products to add.</p>
+              ) : (
+                selectedProducts.map(product => (
+                  <div
+                    key={product.id}
+                    style={{
+                      ...baseStyles.selectedItem,
+                      ...(product.quantity === 0 ? dynamicStyles.zeroQuantity : {})
+                    }}
+                    className="bill-selected-item"
+                  >
+                    <div style={baseStyles.itemInfo}>
+                      <span style={baseStyles.itemName}>{product.name}</span>
+                      <span style={baseStyles.itemModel}>
+                        {product.model ? `${product.model} • ` : ''}Stock: {product.maxQuantity}
+                      </span>
+                    </div>
+                    <div style={baseStyles.itemPrice}>₹{product.sellPrice}</div>
+
+                    <div style={baseStyles.qtyStepper}>
+                      <button
+                        type="button"
+                        style={baseStyles.qtyBtnMinus}
+                        onClick={() => {
+                          if (product.quantity <= 1) {
+                            removeProduct(product.id);
+                          } else {
+                            updateQuantity(product.id, product.quantity - 1);
+                          }
+                        }}
+                        title={product.quantity <= 1 ? "Remove item" : "Decrease quantity"}
+                      >
+                        −
+                      </button>
+                      <span style={baseStyles.qtyValue}>{product.quantity}</span>
+                      <button
+                        type="button"
+                        style={{
+                          ...baseStyles.qtyBtnPlus,
+                          opacity: product.quantity >= product.maxQuantity ? 0.4 : 1,
+                          cursor: product.quantity >= product.maxQuantity ? 'not-allowed' : 'pointer'
+                        }}
+                        onClick={() => updateQuantity(product.id, Math.min(product.maxQuantity, product.quantity + 1))}
+                        disabled={product.quantity >= product.maxQuantity}
+                        title="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <div style={baseStyles.itemTotal}>₹{product.total.toFixed(2)}</div>
+                    <button
+                      type="button"
+                      style={baseStyles.removeBtn}
+                      onClick={() => removeProduct(product.id)}
+                      onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.32)'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.16)'}
+                      title="Remove item"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {selectedProducts.length > 0 && (
+              <p style={{ fontSize: '12px', color: '#94a3b8', marginTop: '12px', textAlign: 'right', marginBottom: 0 }}>
+                💡 Click − on Qty 1 or × to remove an item from the bill
+              </p>
             )}
           </div>
-          {selectedProducts.length > 0 && (
-            <p style={{ fontSize: '12px', color: '#94a3b8', marginTop: '10px', textAlign: 'center', marginBottom: 0 }}>
-              💡 Set quantity to 0 to keep item in list (will not be billed)
-            </p>
-          )}
-        </div>
-      </div>
 
-      {/* Right Panel - Thermal Bill */}
-      <div style={baseStyles.billPanel} className="no-print bill-panel-sticky">
-        <div style={baseStyles.billContainer}>
-          <div
-            style={baseStyles.billPaper}
-            id="billPaper"
-            ref={billPaperRef}
-          >
-            <div className="bill-header" style={baseStyles.billHeader}>
-              <img src="/avva-logo.jpeg" alt="Avva Inventory Logo" style={{ maxWidth: '90px', marginBottom: '6px', display: 'block', marginLeft: 'auto', marginRight: 'auto' }} />
-              <h1 style={baseStyles.billHeaderH1}>{shopDetails.name}</h1>
-              <p style={baseStyles.billHeaderP}>{shopDetails.address}</p>
-              <p style={baseStyles.billHeaderP}>{shopDetails.city}</p>
-              {shopDetails.phone && <p style={baseStyles.billHeaderP}>Ph: {shopDetails.phone}</p>}
-              {shopDetails.gst && <p style={baseStyles.billHeaderP}>GST: {shopDetails.gst}</p>}
+          {/* Customer Details Card */}
+          <div style={baseStyles.card}>
+            <div style={baseStyles.cardTitle}>
+              <span>👤 Customer Details</span>
+              <span style={{ fontSize: '12px', fontWeight: '600', color: customerType === 'internal' ? '#34d399' : '#94a3b8' }}>
+                {customerType === 'internal' ? '🏢 Internal Staff (10% default discount)' : '👤 External Customer'}
+              </span>
             </div>
 
-            <div className="bill-info" style={baseStyles.billInfo}>
-              <div style={baseStyles.billInfoRow}>
-                <span>Bill No:</span>
-                <span style={baseStyles.billNumber}>{billNumber}</span>
-              </div>
-              <div style={baseStyles.billInfoRow}>
-                <span>Date:</span>
-                <span>{currentDate}</span>
-              </div>
-              <div style={{ ...baseStyles.billInfoRow, marginBottom: 0 }}>
-                <span>Time:</span>
-                <span>{currentTime}</span>
-              </div>
-            </div>
-
-            <div className="customer-section" style={baseStyles.customerPreviewCard}>
-              <div style={baseStyles.customerRow}>
-                <span style={baseStyles.customerLabel}>Customer Type:</span>
-                <span
-                  style={{
-                    ...baseStyles.customerTypeBadge,
-                    ...(customerType === 'internal' ? baseStyles.internalBadge : baseStyles.externalBadge)
+            <div style={baseStyles.darkFormGrid} className="bill-customer-grid">
+              <div style={baseStyles.darkFieldGroup}>
+                <label style={baseStyles.darkLabel}>Customer Type</label>
+                <select
+                  style={baseStyles.darkInput}
+                  value={customerType}
+                  onChange={(e) => {
+                    setCustomerType(e.target.value);
+                    setManualDiscount(false);
                   }}
                 >
-                  {customerType === 'internal' ? '🏢 INTERNAL' : '👤 EXTERNAL'}
-                </span>
+                  <option value="external">👤 External</option>
+                  <option value="internal">🏢 Internal (Staff)</option>
+                </select>
               </div>
 
-              <div style={baseStyles.customerRow}>
-                <span style={baseStyles.customerLabel}>Name:</span>
-                <span style={baseStyles.customerValue}>{customerName}</span>
+              <div style={baseStyles.darkFieldGroup}>
+                <label style={baseStyles.darkLabel}>Phone Number</label>
+                <input
+                  type="text"
+                  style={{
+                    ...baseStyles.darkInput,
+                    borderColor: fetchingCustomer ? '#60a5fa' : '#334155',
+                  }}
+                  value={customerPhone}
+                  onChange={handlePhoneChange}
+                  placeholder={fetchingCustomer ? "Searching..." : "10-digit phone"}
+                  maxLength="10"
+                />
               </div>
 
-              {customerPhone && (
-                <div style={baseStyles.customerRow}>
-                  <span style={{ ...baseStyles.customerLabel, color: '#2563eb' }}>Phone Number:</span>
-                  <span style={baseStyles.customerValue}>{customerPhone}</span>
-                </div>
-              )}
-
-              {customerEmail && (
-                <div style={baseStyles.customerRow}>
-                  <span style={baseStyles.customerLabel}>Email:</span>
-                  <span style={baseStyles.customerValue}>{customerEmail}</span>
-                </div>
-              )}
-
-              {customerAddress && (
-                <div style={baseStyles.customerRow}>
-                  <span style={baseStyles.customerLabel}>Address:</span>
-                  <span style={baseStyles.customerValue}>{customerAddress}</span>
-                </div>
-              )}
-
-              {customerGST && (
-                <div style={{ ...baseStyles.customerRow, marginBottom: 0 }}>
-                  <span style={baseStyles.customerLabel}>GST:</span>
-                  <span style={baseStyles.customerValue}>{customerGST}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Display vehicle info in print version */}
-            {(vehicleName || vehicleNumber) && (
-              <div style={{ margin: '8px 0', padding: '8px 10px', background: '#f8fafc', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '11px' }} className="no-print-visible">
-                <div><strong>Vehicle:</strong> {vehicleName || '-'}</div>
-                {vehicleNumber && <div><strong>Reg No:</strong> {vehicleNumber}</div>}
+              <div style={baseStyles.darkFieldGroup}>
+                <label style={baseStyles.darkLabel}>Customer Name</label>
+                <input
+                  type="text"
+                  style={baseStyles.darkInput}
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Customer Name"
+                />
               </div>
-            )}
 
-            <div style={baseStyles.customerSection} className="no-print">
-              <div style={baseStyles.sectionHeading}>Customer Details</div>
-              <div style={baseStyles.customerFormGrid} className="bill-customer-grid">
-                <div style={baseStyles.fieldGroup}>
-                  <label style={baseStyles.fieldLabel}>Customer Type</label>
-                  <select
-                    style={baseStyles.customerTypeSelect}
-                    value={customerType}
-                    onChange={(e) => {
-                      setCustomerType(e.target.value);
-                      setManualDiscount(false);
-                    }}
-                  >
-                    <option value="external">👤 External</option>
-                    <option value="internal">🏢 Internal (Staff)</option>
-                  </select>
-                </div>
+              <div style={baseStyles.darkFieldGroup}>
+                <label style={baseStyles.darkLabel}>Email Address</label>
+                <input
+                  type="email"
+                  style={baseStyles.darkInput}
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="Email Address"
+                />
+              </div>
 
-                <div style={baseStyles.fieldGroup}>
-                  <label style={baseStyles.fieldLabel}>Phone Number</label>
-                  <input
-                    type="text"
-                    style={{
-                      ...baseStyles.customerInput,
-                      borderColor: fetchingCustomer ? '#2563eb' : '#cbd5e1',
-                      background: fetchingCustomer ? '#eff6ff' : '#ffffff'
-                    }}
-                    value={customerPhone}
-                    onChange={handlePhoneChange}
-                    placeholder={fetchingCustomer ? "Searching..." : "10-digit phone"}
-                    maxLength="10"
-                  />
-                </div>
+              <div style={baseStyles.darkFieldGroup}>
+                <label style={baseStyles.darkLabel}>Address</label>
+                <input
+                  type="text"
+                  style={baseStyles.darkInput}
+                  value={customerAddress}
+                  onChange={(e) => setCustomerAddress(e.target.value)}
+                  placeholder="Address"
+                />
+              </div>
 
-                <div style={baseStyles.fieldGroupFull}>
-                  <label style={baseStyles.fieldLabel}>Customer Name</label>
-                  <input
-                    type="text"
-                    style={baseStyles.customerInput}
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Customer Name"
-                  />
-                </div>
-
-                <div style={baseStyles.fieldGroupFull}>
-                  <label style={baseStyles.fieldLabel}>Email Address</label>
-                  <input
-                    type="email"
-                    style={baseStyles.customerInput}
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="Email Address"
-                  />
-                </div>
-
-                <div style={baseStyles.fieldGroupFull}>
-                  <label style={baseStyles.fieldLabel}>Address</label>
-                  <input
-                    type="text"
-                    style={baseStyles.customerInput}
-                    value={customerAddress}
-                    onChange={(e) => setCustomerAddress(e.target.value)}
-                    placeholder="Address"
-                  />
-                </div>
-
-                <div style={baseStyles.fieldGroupFull}>
-                  <label style={baseStyles.fieldLabel}>GST Number</label>
-                  <input
-                    type="text"
-                    style={baseStyles.customerInput}
-                    value={customerGST}
-                    onChange={(e) => setCustomerGST(e.target.value)}
-                    placeholder="GST Number (if applicable)"
-                  />
-                </div>
+              <div style={baseStyles.darkFieldGroup}>
+                <label style={baseStyles.darkLabel}>GST Number</label>
+                <input
+                  type="text"
+                  style={baseStyles.darkInput}
+                  value={customerGST}
+                  onChange={(e) => setCustomerGST(e.target.value)}
+                  placeholder="GST Number (if applicable)"
+                />
               </div>
             </div>
+          </div>
 
-            {/* Discount Section - Enhanced */}
-            <div style={baseStyles.discountSection} className="no-print">
+          {/* Discount & Payment Cards Side-by-Side */}
+          <div style={baseStyles.twoColCards} className="bill-two-col-cards">
+            {/* Discount Card */}
+            <div style={baseStyles.card}>
               <div
-                style={baseStyles.discountHeader}
+                style={{ ...baseStyles.cardTitle, cursor: 'pointer', userSelect: 'none' }}
                 onClick={() => setShowDiscountInput(!showDiscountInput)}
               >
-                <span style={baseStyles.discountTitle}>
-                  {manualDiscount ? '✏️ Manual Discount' : '💰 Default Discount'}
-                </span>
-                <span style={baseStyles.discountToggle}>
-                  {showDiscountInput ? '▼' : '▶'}
+                <span>{manualDiscount ? '✏️ Manual Discount' : '💰 Default Discount'}</span>
+                <span style={{ fontSize: '12px', fontWeight: '600', color: '#60a5fa' }}>
+                  {showDiscountInput ? 'Hide ▲' : 'Edit ▼'}
                 </span>
               </div>
 
               {showDiscountInput && (
-                <div style={baseStyles.discountControls}>
-                  <div style={baseStyles.fieldGroup}>
-                    <label style={baseStyles.fieldLabel}>Type</label>
+                <div style={baseStyles.discountGrid}>
+                  <div style={baseStyles.darkFieldGroup}>
+                    <label style={baseStyles.darkLabel}>Type</label>
                     <select
-                      style={baseStyles.discountTypeSelect}
+                      style={baseStyles.darkInput}
                       value={discountType}
                       onChange={(e) => handleDiscountTypeChange(e.target.value)}
                     >
@@ -3093,13 +2857,13 @@ const Bill = () => {
                     </select>
                   </div>
 
-                  <div style={baseStyles.fieldGroup}>
-                    <label style={baseStyles.fieldLabel}>
+                  <div style={baseStyles.darkFieldGroup}>
+                    <label style={baseStyles.darkLabel}>
                       {discountType === 'percentage' ? 'Discount (%)' : 'Amount (₹)'}
                     </label>
                     <input
                       type="number"
-                      style={baseStyles.discountInput}
+                      style={baseStyles.darkInput}
                       value={discount}
                       onChange={(e) => handleDiscountChange(e.target.value)}
                       min="0"
@@ -3111,24 +2875,26 @@ const Bill = () => {
                 </div>
               )}
 
-              <div style={baseStyles.discountAmount}>
-                Discount Amount: -₹{discountAmount.toFixed(2)}
-                {!manualDiscount && customerType === 'internal' && (
-                  <span style={{ fontSize: '10px', marginLeft: '5px', color: '#475569' }}>
-                    (Staff discount)
-                  </span>
-                )}
+              <div style={{ ...baseStyles.summaryStrip, marginTop: showDiscountInput ? '12px' : 0 }}>
+                <span>
+                  Discount Amount
+                  {!manualDiscount && customerType === 'internal' && (
+                    <span style={{ fontSize: '11px', marginLeft: '6px', color: '#34d399' }}>
+                      (Staff discount)
+                    </span>
+                  )}
+                </span>
+                <strong style={{ color: '#fbbf24' }}>-₹{discountAmount.toFixed(2)}</strong>
               </div>
 
               {manualDiscount && (
                 <button
+                  type="button"
                   style={{
                     ...baseStyles.btn,
                     ...baseStyles.btnSecondary,
-                    height: '32px',
-                    fontSize: '11px',
-                    marginTop: '8px',
-                    width: '100%'
+                    width: '100%',
+                    marginTop: '10px'
                   }}
                   onClick={resetDiscountToDefault}
                 >
@@ -3137,332 +2903,544 @@ const Bill = () => {
               )}
             </div>
 
-            <div className="bill-items" style={baseStyles.billItems}>
-              <div className="bill-items-header" style={baseStyles.billItemsHeader}>
-                <span>Item</span>
-                <span style={{ textAlign: 'right' }}>Price</span>
-                <span style={{ textAlign: 'center' }}>Qty</span>
-                <span style={{ textAlign: 'right' }}>Total</span>
-              </div>
-              <div>
-                {activeProducts.length === 0 ? (
-                  <div style={baseStyles.billItemEmpty}>
-                    <span>--- No items in bill ---</span>
-                  </div>
-                ) : (
-                  activeProducts.map(product => (
-                    <div key={product.id} className="bill-item" style={baseStyles.billItem}>
-                      <span style={baseStyles.billItemName}>
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {product.name}
-                        </span>
-                        {product.model && (
-                          <small style={baseStyles.billItemSmall}>{product.model}</small>
-                        )}
-                      </span>
-                      <span style={{ textAlign: 'right' }}>₹{product.sellPrice}</span>
-                      <span style={{ textAlign: 'center' }}>{product.quantity}</span>
-                      <span style={{ textAlign: 'right', fontWeight: '600' }}>₹{product.total.toFixed(2)}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="bill-summary" style={baseStyles.billSummary}>
-              <div className="summary-row" style={baseStyles.summaryRow}>
-                <span>Subtotal:</span>
-                <span>₹{subtotal.toFixed(2)}</span>
-              </div>
-
-              <div className="summary-row" style={baseStyles.summaryRow}>
-                <span>
-                  Discount
-                  {discount > 0 && (
-                    <span style={{ fontSize: '10px', color: '#64748b' }}>
-                      {' '}({discount}{discountType === 'percentage' ? '%' : '₹'})
-                    </span>
-                  )}:
-                </span>
-                <span>-₹{discountAmount.toFixed(2)}</span>
-              </div>
-
-              <div className="summary-row" style={baseStyles.summaryRow}>
-                <span>After Discount:</span>
-                <span>₹{(subtotal - discountAmount).toFixed(2)}</span>
-              </div>
-
-              {tax > 0 && (
-                <div className="summary-row" style={baseStyles.summaryRow}>
-                  <span>
-                    Tax
-                    {tax > 0 && (
-                      <span style={{ fontSize: '10px', color: '#64748b' }}>
-                        {' '}({tax}{taxType === 'percentage' ? '%' : '₹'})
-                      </span>
-                    )}:
-                  </span>
-                  <span>+₹{taxAmount.toFixed(2)}</span>
-                </div>
-              )}
-
-              <div className="summary-row summary-row-total" style={{ ...baseStyles.summaryRow, ...baseStyles.summaryRowTotal }}>
-                <span>Total:</span>
-                <span>₹{total.toFixed(2)}</span>
-              </div>
-            </div>
-
-            <div className="payment-section" style={baseStyles.paymentSection}>
-              <div style={baseStyles.sectionHeading}>Payment Details</div>
-              <div style={baseStyles.paymentRow}>
-                <span style={baseStyles.paymentLabel}>Payment Method:</span>
-                <select
-                  style={baseStyles.paymentSelect}
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                >
-                  <option value="cash">💵 Cash</option>
-                  <option value="card">💳 Card</option>
-                  <option value="upi">📱 UPI</option>
-                  <option value="cheque">📝 Cheque</option>
-                  <option value="mixed">🔄 Mixed</option>
-                </select>
-              </div>
-
-              {showPaymentDetails && (
-                <div style={baseStyles.paymentDetails}>
-                  {paymentMethod === 'cash' && (
-                    <>
-                      <div style={baseStyles.paymentRow}>
-                        <span style={baseStyles.paymentLabel}>Cash Received:</span>
-                        <input
-                          type="number"
-                          style={baseStyles.paymentInput}
-                          value={cashReceived}
-                          onChange={(e) => handleCashPayment(e.target.value)}
-                          min="0"
-                          step="0.01"
-                        />
-                      </div>
-                      <div style={{ ...baseStyles.paymentRow, marginBottom: 0 }}>
-                        <span style={baseStyles.paymentLabel}>Change:</span>
-                        <span style={dynamicStyles.changeAmount}>₹{change.toFixed(2)}</span>
-                      </div>
-                    </>
-                  )}
-
-                  {paymentMethod === 'card' && (
-                    <>
-                      <label style={baseStyles.fieldLabel}>Card Number (Last 4 Digits)</label>
-                      <input
-                        type="text"
-                        style={baseStyles.paymentDetailsInput}
-                        value={cardNumber}
-                        onChange={(e) => setCardNumber(e.target.value)}
-                        placeholder="Card Number (last 4 digits)"
-                        maxLength="4"
-                      />
-                      <label style={baseStyles.fieldLabel}>Card Holder Name</label>
-                      <input
-                        type="text"
-                        style={baseStyles.paymentDetailsInput}
-                        value={cardHolderName}
-                        onChange={(e) => setCardHolderName(e.target.value)}
-                        placeholder="Card Holder Name"
-                      />
-                      <label style={baseStyles.fieldLabel}>Transaction ID</label>
-                      <input
-                        type="text"
-                        style={{ ...baseStyles.paymentDetailsInput, marginBottom: 0 }}
-                        value={transactionId}
-                        onChange={(e) => setTransactionId(e.target.value)}
-                        placeholder="Transaction ID"
-                      />
-                    </>
-                  )}
-
-                  {paymentMethod === 'upi' && (
-                    <>
-                      <label style={baseStyles.fieldLabel}>UPI ID</label>
-                      <input
-                        type="text"
-                        style={baseStyles.paymentDetailsInput}
-                        value={upiId}
-                        onChange={(e) => setUpiId(e.target.value)}
-                        placeholder="UPI ID"
-                      />
-                      <label style={baseStyles.fieldLabel}>Transaction ID</label>
-                      <input
-                        type="text"
-                        style={{ ...baseStyles.paymentDetailsInput, marginBottom: 0 }}
-                        value={transactionId}
-                        onChange={(e) => setTransactionId(e.target.value)}
-                        placeholder="Transaction ID"
-                      />
-                    </>
-                  )}
-
-                  {paymentMethod === 'cheque' && (
-                    <>
-                      <label style={baseStyles.fieldLabel}>Cheque Number</label>
-                      <input
-                        type="text"
-                        style={baseStyles.paymentDetailsInput}
-                        value={chequeNumber}
-                        onChange={(e) => setChequeNumber(e.target.value)}
-                        placeholder="Cheque Number"
-                      />
-                      <label style={baseStyles.fieldLabel}>Bank Name</label>
-                      <input
-                        type="text"
-                        style={{ ...baseStyles.paymentDetailsInput, marginBottom: 0 }}
-                        value={bankName}
-                        onChange={(e) => setBankName(e.target.value)}
-                        placeholder="Bank Name"
-                      />
-                    </>
-                  )}
-
-                  {paymentMethod === 'mixed' && (
-                    <div style={{ fontSize: '11px', color: '#475569' }}>
-                      <p style={{ margin: 0 }}>Mixed payment - Please enter details in POS</p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div style={baseStyles.paymentRow}>
-                <span style={baseStyles.paymentLabel}>Paid Amount:</span>
-                <input
-                  type="number"
-                  style={baseStyles.paymentInput}
-                  value={paidAmount}
-                  onChange={(e) => setPaidAmount(parseFloat(e.target.value) || 0)}
-                  min="0"
-                  step="0.01"
-                />
-              </div>
-
-              <div style={baseStyles.paymentRow}>
-                <span style={baseStyles.paymentLabel}>Payment Status:</span>
+            {/* Payment Details Card */}
+            <div style={baseStyles.card}>
+              <div style={baseStyles.cardTitle}>
+                <span>💳 Payment Details</span>
                 <span style={{
-                  color: paymentStatus === 'paid' ? '#16a34a' :
-                    paymentStatus === 'partial' ? '#d97706' : '#dc2626',
-                  fontWeight: '700'
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  color: paymentStatus === 'paid' ? '#34d399' :
+                    paymentStatus === 'partial' ? '#fbbf24' : '#f87171'
                 }}>
                   {paymentStatus.toUpperCase()}
                 </span>
               </div>
 
-              {due > 0 && paymentStatus !== 'pending' && (
-                <div style={baseStyles.paymentRow}>
-                  <span style={baseStyles.paymentLabel}>Due Amount:</span>
-                  <span style={{ fontWeight: '600', color: '#dc2626' }}>₹{due.toFixed(2)}</span>
+              <div style={baseStyles.paymentGrid}>
+                <div style={baseStyles.darkFieldGroup}>
+                  <label style={baseStyles.darkLabel}>Payment Method</label>
+                  <select
+                    style={baseStyles.darkInput}
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                  >
+                    <option value="cash">💵 Cash</option>
+                    <option value="card">💳 Card</option>
+                    <option value="upi">📱 UPI</option>
+                    <option value="cheque">📝 Cheque</option>
+                    <option value="mixed">🔄 Mixed</option>
+                  </select>
                 </div>
-              )}
 
-              <button
-                style={{
-                  ...baseStyles.btn,
-                  ...baseStyles.btnSecondary,
-                  width: '100%',
-                  height: '36px',
-                  marginTop: '6px'
-                }}
-                onClick={handleExactPayment}
-              >
-                Exact Amount
-              </button>
-            </div>
+                <div style={baseStyles.darkFieldGroup}>
+                  <label style={baseStyles.darkLabel}>Paid Amount (₹)</label>
+                  <input
+                    type="number"
+                    style={baseStyles.darkInput}
+                    value={paidAmount}
+                    onChange={(e) => setPaidAmount(parseFloat(e.target.value) || 0)}
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
 
-            <div className="bill-footer" style={baseStyles.billFooter}>
-              <p style={baseStyles.billFooterP}>Thank you for your purchase!</p>
-              <p style={baseStyles.billFooterP}>Goods once sold not returnable</p>
-              <p style={baseStyles.billFooterP}>** Computer generated bill **</p>
-              {paymentMethod !== 'cash' && transactionId && (
-                <p style={baseStyles.billFooterP}>
-                  {paymentMethod.toUpperCase()}: {transactionId}
-                </p>
-              )}
-              <div style={{ marginTop: '6px', paddingTop: '5px', borderTop: '1px dotted #cbd5e1', fontSize: '10px', color: '#64748b' }}>
-                Bill created by: {createdBy}
+                {showPaymentDetails && paymentMethod === 'cash' && (
+                  <>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Cash Received (₹)</label>
+                      <input
+                        type="number"
+                        style={baseStyles.darkInput}
+                        value={cashReceived}
+                        onChange={(e) => handleCashPayment(e.target.value)}
+                        min="0"
+                        step="0.01"
+                      />
+                    </div>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Quick Fill</label>
+                      <button
+                        type="button"
+                        style={{
+                          ...baseStyles.btn,
+                          ...baseStyles.btnSecondary,
+                          width: '100%',
+                          height: '40px'
+                        }}
+                        onClick={handleExactPayment}
+                      >
+                        Exact Amount
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {showPaymentDetails && paymentMethod === 'card' && (
+                  <>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Card Number (Last 4)</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={cardNumber}
+                        onChange={(e) => setCardNumber(e.target.value)}
+                        placeholder="Last 4 digits"
+                        maxLength="4"
+                      />
+                    </div>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Card Holder Name</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={cardHolderName}
+                        onChange={(e) => setCardHolderName(e.target.value)}
+                        placeholder="Card Holder Name"
+                      />
+                    </div>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Transaction ID</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={transactionId}
+                        onChange={(e) => setTransactionId(e.target.value)}
+                        placeholder="Transaction ID"
+                      />
+                    </div>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Quick Fill</label>
+                      <button
+                        type="button"
+                        style={{
+                          ...baseStyles.btn,
+                          ...baseStyles.btnSecondary,
+                          width: '100%',
+                          height: '40px'
+                        }}
+                        onClick={handleExactPayment}
+                      >
+                        Exact Amount
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {showPaymentDetails && paymentMethod === 'upi' && (
+                  <>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>UPI ID</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={upiId}
+                        onChange={(e) => setUpiId(e.target.value)}
+                        placeholder="UPI ID"
+                      />
+                    </div>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Transaction ID</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={transactionId}
+                        onChange={(e) => setTransactionId(e.target.value)}
+                        placeholder="Transaction ID"
+                      />
+                    </div>
+                    <div style={{ ...baseStyles.darkFieldGroup, gridColumn: '1 / -1' }}>
+                      <button
+                        type="button"
+                        style={{
+                          ...baseStyles.btn,
+                          ...baseStyles.btnSecondary,
+                          width: '100%',
+                          height: '40px'
+                        }}
+                        onClick={handleExactPayment}
+                      >
+                        Exact Amount
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {showPaymentDetails && paymentMethod === 'cheque' && (
+                  <>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Cheque Number</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={chequeNumber}
+                        onChange={(e) => setChequeNumber(e.target.value)}
+                        placeholder="Cheque Number"
+                      />
+                    </div>
+                    <div style={baseStyles.darkFieldGroup}>
+                      <label style={baseStyles.darkLabel}>Bank Name</label>
+                      <input
+                        type="text"
+                        style={baseStyles.darkInput}
+                        value={bankName}
+                        onChange={(e) => setBankName(e.target.value)}
+                        placeholder="Bank Name"
+                      />
+                    </div>
+                    <div style={{ ...baseStyles.darkFieldGroup, gridColumn: '1 / -1' }}>
+                      <button
+                        type="button"
+                        style={{
+                          ...baseStyles.btn,
+                          ...baseStyles.btnSecondary,
+                          width: '100%',
+                          height: '40px'
+                        }}
+                        onClick={handleExactPayment}
+                      >
+                        Exact Amount
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {showPaymentDetails && paymentMethod === 'mixed' && (
+                  <div style={{ ...baseStyles.darkFieldGroup, gridColumn: '1 / -1', gap: '10px' }}>
+                    <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                      Mixed payment - Please enter details in POS
+                    </div>
+                    <button
+                      type="button"
+                      style={{
+                        ...baseStyles.btn,
+                        ...baseStyles.btnSecondary,
+                        width: '100%',
+                        height: '40px'
+                      }}
+                      onClick={handleExactPayment}
+                    >
+                      Exact Amount
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ ...baseStyles.summaryStrip, flexWrap: 'wrap', gap: '10px' }}>
+                {paymentMethod === 'cash' && (
+                  <span>
+                    Change:{' '}
+                    <span style={{ ...dynamicStyles.changeAmount, fontSize: '13px' }}>
+                      ₹{change.toFixed(2)}
+                    </span>
+                  </span>
+                )}
+                {due > 0 && paymentStatus !== 'pending' && (
+                  <span>
+                    Due: <strong style={{ color: '#f87171' }}>₹{due.toFixed(2)}</strong>
+                  </span>
+                )}
+                <span style={{ marginLeft: 'auto' }}>
+                  Net Total: <strong style={{ color: '#f8fafc', fontSize: '14px' }}>₹{total.toFixed(2)}</strong>
+                </span>
               </div>
             </div>
           </div>
+        </div>
 
-          <div style={baseStyles.actionButtons} className="no-print">
-            <button
-              style={{
-                ...baseStyles.btn,
-                ...baseStyles.btnPrimary,
-                ...(loading || activeProducts.length === 0 ? baseStyles.btnDisabled : {})
-              }}
-              onClick={handlePrint}
-              disabled={loading || activeProducts.length === 0}
+        {/* Right Panel - Clean Live Thermal Receipt Preview */}
+        <div style={baseStyles.billPanel} className="no-print bill-panel-sticky">
+          <div style={baseStyles.billContainer}>
+            <div
+              style={baseStyles.billPaper}
+              id="billPaper"
+              ref={billPaperRef}
             >
-              {loading ? '⏳ Saving...' : '🖨️ Print'}
-            </button>
-            <button
-              style={{
-                ...baseStyles.btn,
-                ...baseStyles.btnSuccess,
-                ...(loading || activeProducts.length === 0 ? baseStyles.btnDisabled : {})
-              }}
-              onClick={handlePaymentComplete}
-              disabled={loading || activeProducts.length === 0}
-            >
-              {loading ? '⏳ Saving...' : '💰 Pay & Download'}
-            </button>
-            <button
-              style={{
-                ...baseStyles.btn,
-                ...baseStyles.btnInfo,
-                ...(loading ? baseStyles.btnDisabled : {})
-              }}
-              onClick={handleNewBill}
-              disabled={loading}
-              title="Start a fresh bill"
-            >
-              🆕 New Bill
-            </button>
-            <button
-              style={{
-                ...baseStyles.btn,
-                ...baseStyles.btnDanger,
-                ...(loading ? baseStyles.btnDisabled : {})
-              }}
-              onClick={() => clearBill(true)}
-              disabled={loading}
-              title="Delete current draft bill"
-            >
-              🗑️ Delete Draft Bill
-            </button>
+              <div className="bill-header" style={baseStyles.billHeader}>
+                <img
+                  src="/kallingal-logo.jpeg"
+                  alt="Avva Inventory Logo"
+                  style={{ maxWidth: '82px', marginBottom: '6px', display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+                />
+                <h1 style={baseStyles.billHeaderH1}>{shopDetails.name}</h1>
+                <p style={baseStyles.billHeaderP}>{shopDetails.address}</p>
+                <p style={baseStyles.billHeaderP}>{shopDetails.city}</p>
+                {shopDetails.phone && <p style={baseStyles.billHeaderP}>Ph: {shopDetails.phone}</p>}
+                {shopDetails.gst && <p style={baseStyles.billHeaderP}>GST: {shopDetails.gst}</p>}
+              </div>
+
+              <div className="bill-info" style={baseStyles.billInfo}>
+                <div style={baseStyles.billInfoRow}>
+                  <span>Bill No:</span>
+                  <span style={baseStyles.billNumber}>{billNumber}</span>
+                </div>
+                <div style={baseStyles.billInfoRow}>
+                  <span>Date:</span>
+                  <span>{currentDate}</span>
+                </div>
+                <div style={{ ...baseStyles.billInfoRow, marginBottom: 0 }}>
+                  <span>Time:</span>
+                  <span>{currentTime}</span>
+                </div>
+              </div>
+
+              <div className="customer-section" style={baseStyles.customerPreviewCard}>
+                <div style={baseStyles.customerRow}>
+                  <span style={baseStyles.customerLabel}>Customer Type:</span>
+                  <span
+                    style={{
+                      ...baseStyles.customerTypeBadge,
+                      ...(customerType === 'internal' ? baseStyles.internalBadge : baseStyles.externalBadge)
+                    }}
+                  >
+                    {customerType === 'internal' ? '🏢 INTERNAL' : '👤 EXTERNAL'}
+                  </span>
+                </div>
+
+                <div style={baseStyles.customerRow}>
+                  <span style={baseStyles.customerLabel}>Name:</span>
+                  <span style={baseStyles.customerValue}>{customerName}</span>
+                </div>
+
+                {customerPhone && (
+                  <div style={baseStyles.customerRow}>
+                    <span style={{ ...baseStyles.customerLabel, color: '#2563eb' }}>Phone Number:</span>
+                    <span style={baseStyles.customerValue}>{customerPhone}</span>
+                  </div>
+                )}
+
+                {customerEmail && (
+                  <div style={baseStyles.customerRow}>
+                    <span style={baseStyles.customerLabel}>Email:</span>
+                    <span style={baseStyles.customerValue}>{customerEmail}</span>
+                  </div>
+                )}
+
+                {customerAddress && (
+                  <div style={baseStyles.customerRow}>
+                    <span style={baseStyles.customerLabel}>Address:</span>
+                    <span style={baseStyles.customerValue}>{customerAddress}</span>
+                  </div>
+                )}
+
+                {customerGST && (
+                  <div style={{ ...baseStyles.customerRow, marginBottom: 0 }}>
+                    <span style={baseStyles.customerLabel}>GST:</span>
+                    <span style={baseStyles.customerValue}>{customerGST}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Display vehicle info in print version */}
+              {(vehicleName || vehicleNumber) && (
+                <div style={{ margin: '8px 0', padding: '8px 10px', background: '#f8fafc', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '11px' }} className="no-print-visible">
+                  <div><strong>Vehicle:</strong> {vehicleName || '-'}</div>
+                  {vehicleNumber && <div><strong>Reg No:</strong> {vehicleNumber}</div>}
+                </div>
+              )}
+
+              <div className="bill-items" style={baseStyles.billItems}>
+                <div className="bill-items-header" style={baseStyles.billItemsHeader}>
+                  <span>Item</span>
+                  <span style={{ textAlign: 'right' }}>Price</span>
+                  <span style={{ textAlign: 'center' }}>Qty</span>
+                  <span style={{ textAlign: 'right' }}>Total</span>
+                </div>
+                <div>
+                  {activeProducts.length === 0 ? (
+                    <div style={baseStyles.billItemEmpty}>
+                      <span>--- No items in bill ---</span>
+                    </div>
+                  ) : (
+                    activeProducts.map(product => (
+                      <div key={product.id} className="bill-item" style={baseStyles.billItem}>
+                        <span style={baseStyles.billItemName}>
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {product.name}
+                          </span>
+                          {product.model && (
+                            <small style={baseStyles.billItemSmall}>{product.model}</small>
+                          )}
+                        </span>
+                        <span style={{ textAlign: 'right' }}>₹{product.sellPrice}</span>
+                        <span style={{ textAlign: 'center' }}>{product.quantity}</span>
+                        <span style={{ textAlign: 'right', fontWeight: '600' }}>₹{product.total.toFixed(2)}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="bill-summary" style={baseStyles.billSummary}>
+                <div className="summary-row" style={baseStyles.summaryRow}>
+                  <span>Subtotal:</span>
+                  <span>₹{subtotal.toFixed(2)}</span>
+                </div>
+
+                <div className="summary-row" style={baseStyles.summaryRow}>
+                  <span>
+                    Discount
+                    {discount > 0 && (
+                      <span style={{ fontSize: '10px', color: '#64748b' }}>
+                        {' '}({discount}{discountType === 'percentage' ? '%' : '₹'})
+                      </span>
+                    )}:
+                  </span>
+                  <span>-₹{discountAmount.toFixed(2)}</span>
+                </div>
+
+                <div className="summary-row" style={baseStyles.summaryRow}>
+                  <span>After Discount:</span>
+                  <span>₹{(subtotal - discountAmount).toFixed(2)}</span>
+                </div>
+
+                {tax > 0 && (
+                  <div className="summary-row" style={baseStyles.summaryRow}>
+                    <span>
+                      Tax
+                      {tax > 0 && (
+                        <span style={{ fontSize: '10px', color: '#64748b' }}>
+                          {' '}({tax}{taxType === 'percentage' ? '%' : '₹'})
+                        </span>
+                      )}:
+                    </span>
+                    <span>+₹{taxAmount.toFixed(2)}</span>
+                  </div>
+                )}
+
+                <div className="summary-row summary-row-total" style={{ ...baseStyles.summaryRow, ...baseStyles.summaryRowTotal }}>
+                  <span>Total:</span>
+                  <span>₹{total.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {/* Compact Read-Only Payment Summary on Screen Preview (hidden on print) */}
+              <div className="payment-section" style={baseStyles.receiptPaymentBox}>
+                <div style={{ ...baseStyles.billInfoRow, marginBottom: '3px' }}>
+                  <span>Method:</span>
+                  <strong style={{ color: '#0f172a', textTransform: 'uppercase' }}>{paymentMethod}</strong>
+                </div>
+                <div style={{ ...baseStyles.billInfoRow, marginBottom: '3px' }}>
+                  <span>Paid:</span>
+                  <strong style={{ color: '#0f172a' }}>₹{paidAmount.toFixed(2)}</strong>
+                </div>
+                <div style={{ ...baseStyles.billInfoRow, marginBottom: paymentMethod === 'cash' || (due > 0 && paymentStatus !== 'pending') ? '3px' : 0 }}>
+                  <span>Status:</span>
+                  <strong style={{
+                    color: paymentStatus === 'paid' ? '#16a34a' :
+                      paymentStatus === 'partial' ? '#d97706' : '#dc2626'
+                  }}>
+                    {paymentStatus.toUpperCase()}
+                  </strong>
+                </div>
+                {paymentMethod === 'cash' && (
+                  <div style={{ ...baseStyles.billInfoRow, marginBottom: due > 0 && paymentStatus !== 'pending' ? '3px' : 0 }}>
+                    <span>Change:</span>
+                    <strong style={{ color: paidAmount >= total ? '#16a34a' : '#dc2626' }}>₹{change.toFixed(2)}</strong>
+                  </div>
+                )}
+                {due > 0 && paymentStatus !== 'pending' && (
+                  <div style={{ ...baseStyles.billInfoRow, marginBottom: 0 }}>
+                    <span>Due:</span>
+                    <strong style={{ color: '#dc2626' }}>₹{due.toFixed(2)}</strong>
+                  </div>
+                )}
+              </div>
+
+              <div className="bill-footer" style={baseStyles.billFooter}>
+                <p style={baseStyles.billFooterP}>Thank you for your purchase!</p>
+                <p style={baseStyles.billFooterP}>Goods once sold not returnable</p>
+                <p style={baseStyles.billFooterP}>** Computer generated bill **</p>
+                {paymentMethod !== 'cash' && transactionId && (
+                  <p style={baseStyles.billFooterP}>
+                    {paymentMethod.toUpperCase()}: {transactionId}
+                  </p>
+                )}
+                <div style={{ marginTop: '6px', paddingTop: '5px', borderTop: '1px dotted #cbd5e1', fontSize: '10px', color: '#64748b' }}>
+                  Bill created by: {createdBy}
+                </div>
+              </div>
+            </div>
+
+            <div style={baseStyles.actionButtons} className="no-print">
+              <button
+                type="button"
+                style={{
+                  ...baseStyles.btn,
+                  ...baseStyles.btnPrimary,
+                  ...(loading || activeProducts.length === 0 ? baseStyles.btnDisabled : {})
+                }}
+                onClick={handlePrint}
+                disabled={loading || activeProducts.length === 0}
+              >
+                {loading ? '⏳ Saving...' : '🖨️ Print'}
+              </button>
+              <button
+                type="button"
+                style={{
+                  ...baseStyles.btn,
+                  ...baseStyles.btnSuccess,
+                  ...(loading || activeProducts.length === 0 ? baseStyles.btnDisabled : {})
+                }}
+                onClick={handlePaymentComplete}
+                disabled={loading || activeProducts.length === 0}
+              >
+                {loading ? '⏳ Saving...' : '💰 Pay & Download'}
+              </button>
+              <button
+                type="button"
+                style={{
+                  ...baseStyles.btn,
+                  ...baseStyles.btnInfo,
+                  ...(loading ? baseStyles.btnDisabled : {})
+                }}
+                onClick={handleNewBill}
+                disabled={loading}
+                title="Start a fresh bill"
+              >
+                🆕 New Bill
+              </button>
+              <button
+                type="button"
+                style={{
+                  ...baseStyles.btn,
+                  ...baseStyles.btnDanger,
+                  ...(loading ? baseStyles.btnDisabled : {})
+                }}
+                onClick={() => clearBill(true)}
+                disabled={loading}
+                title="Delete current draft bill"
+              >
+                🗑️ Delete Draft
+              </button>
+            </div>
+
+            {/* WhatsApp Share Button - Always visible when bill is saved */}
+            {showWhatsApp && lastGeneratedBill && (
+              <button
+                type="button"
+                style={baseStyles.whatsappButton}
+                onClick={handleWhatsAppShare}
+                onMouseEnter={(e) => e.currentTarget.style.background = '#128C7E'}
+                onMouseLeave={(e) => e.currentTarget.style.background = '#25D366'}
+              >
+                <span>📱</span>
+                Share Bill on WhatsApp to {customerPhone || 'Customer'}
+              </button>
+            )}
+
+            {billSaved && (
+              <p style={{ fontSize: '11.5px', color: '#16a34a', fontWeight: '600', textAlign: 'center', marginTop: '8px', marginBottom: 0 }}>
+                ✓ Bill saved to database
+              </p>
+            )}
           </div>
-
-          {/* WhatsApp Share Button - Always visible when bill is saved */}
-          {showWhatsApp && lastGeneratedBill && (
-            <button
-              style={baseStyles.whatsappButton}
-              onClick={handleWhatsAppShare}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#128C7E'}
-              onMouseLeave={(e) => e.currentTarget.style.background = '#25D366'}
-            >
-              <span>📱</span>
-              Share Bill on WhatsApp to {customerPhone || 'Customer'}
-            </button>
-          )}
-
-          {billSaved && (
-            <p style={{ fontSize: '11.5px', color: '#16a34a', fontWeight: '600', textAlign: 'center', marginTop: '8px', marginBottom: 0 }}>
-              ✓ Bill saved to database
-            </p>
-          )}
         </div>
       </div>
 
       {/* Hidden download link */}
       <a ref={downloadLinkRef} style={baseStyles.downloadLink}></a>
-    </div>
+    </>
   );
 };
 

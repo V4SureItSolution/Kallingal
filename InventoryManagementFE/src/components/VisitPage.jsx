@@ -172,22 +172,23 @@ const VisitBillPage = () => {
         setSelectedCompanyId(firstCompany.id);
         await fetchCompanyDetails(firstCompany.id);
       } else {
-        // Use default company details
+        // Use default company details and load all bills without a company filter
         setCompanyDetails({
           name: "Kallingal Timbers & Furniture",
           address: "EP 17/445B, THUVAKKAD, PATHAPPIRIYAM PO,",
-          city: "MANJERI, MALAPPURAM, KERALA 67612",
+          city: "MANJERI, MALAPPURAM, KERALA 676123",
           phone: "",
           email: "furniturekallingal@gmail.com",
           gst: "",
           logo: null,
           logoUrl: null
         });
+        await fetchBills(null);
       }
     } catch (err) {
       console.error('Error fetching companies:', err);
       showMessage("error", "❌ Failed to fetch company details");
-      // Use default company details
+      // Use default company details and still load bills
       setCompanyDetails({
         name: "Kallingal Timbers & Furniture",
         address: "EP 17/445B, THUVAKKAD, PATHAPPIRIYAM PO,",
@@ -198,6 +199,7 @@ const VisitBillPage = () => {
         logo: null,
         logoUrl: null
       });
+      await fetchBills(null);
     } finally {
       setLoadingCompany(false);
     }
@@ -232,18 +234,22 @@ const VisitBillPage = () => {
     setShowCompanySelector(false);
     await fetchCompanyDetails(company.id);
     showMessage("success", `✅ Switched to ${company.name}`);
-    fetchBills(); // Refresh bills for the selected company
   };
 
-  const fetchBills = async () => {
+  const fetchBills = async (companyIdOverride) => {
     setLoading(true);
     setError('');
     
     try {
       // Build query string to request all bills and filter by selected company if set
+      const isExplicitId =
+        companyIdOverride === null ||
+        typeof companyIdOverride === 'number' ||
+        typeof companyIdOverride === 'string';
+      const targetCompanyId = isExplicitId ? companyIdOverride : selectedCompanyId;
       let queryParams = `?per_page=500`;
-      if (selectedCompanyId) {
-        queryParams += `&company_id=${selectedCompanyId}`;
+      if (targetCompanyId) {
+        queryParams += `&company_id=${targetCompanyId}`;
       }
       
       // Try different possible endpoints
@@ -1111,7 +1117,7 @@ const VisitBillPage = () => {
         </head>
         <body>
           <div class="header">
-            <img src="/avva-logo.jpeg" class="logo" alt="Avva Inventory Logo" />
+            <img src="/kallingal-logo.jpeg" class="logo" alt="Avva Inventory Logo" />
             <h1>${companyDetails.name}</h1>
             <p>${companyDetails.address}</p>
             <p>${companyDetails.city}</p>
@@ -1267,23 +1273,25 @@ const VisitBillPage = () => {
   // Dark Theme Styles
   const styles = {
     container: {
-      padding: "30px 40px",
+      padding: "16px 18px",
       backgroundColor: "#0a0c10",
-      minHeight: "100vh",
+      borderRadius: "12px",
+      boxSizing: "border-box",
+      width: "100%",
       color: "#e5e7eb",
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     },
     shopHeader: {
       backgroundColor: "#1f2937",
-      padding: "20px",
+      padding: "14px 18px",
       borderRadius: "8px",
       border: "1px solid #374151",
-      marginBottom: "20px",
+      marginBottom: "14px",
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
       flexWrap: "wrap",
-      gap: "15px",
+      gap: "12px",
     },
     shopInfo: {
       display: "flex",
@@ -1354,9 +1362,9 @@ const VisitBillPage = () => {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: "25px",
+      marginBottom: "16px",
       flexWrap: "wrap",
-      gap: "15px",
+      gap: "12px",
     },
     headerTitle: {
       display: "flex",
@@ -1420,13 +1428,13 @@ const VisitBillPage = () => {
     },
     filterBar: {
       backgroundColor: "#1f2937",
-      padding: "20px",
+      padding: "14px 16px",
       borderRadius: "8px",
       border: "1px solid #374151",
-      marginBottom: "20px",
+      marginBottom: "14px",
       display: "grid",
-      gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr 1fr auto",
-      gap: "12px",
+      gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+      gap: "10px",
       alignItems: "center",
     },
     searchBox: {
@@ -1497,26 +1505,26 @@ const VisitBillPage = () => {
       backgroundColor: "#1f2937",
       borderRadius: "8px",
       border: "1px solid #374151",
-      overflow: "auto",
+      overflowX: "auto",
     },
     table: {
       width: "100%",
       borderCollapse: "collapse",
-      minWidth: "1400px",
+      minWidth: "960px",
     },
     th: {
       backgroundColor: "#374151",
-      padding: "14px 12px",
+      padding: "10px 10px",
       textAlign: "left",
-      fontSize: "12px",
+      fontSize: "11.5px",
       fontWeight: "600",
       color: "#f3f4f6",
       borderBottom: "1px solid #4b5563",
       textTransform: "uppercase",
-      letterSpacing: "0.5px",
+      letterSpacing: "0.4px",
     },
     td: {
-      padding: "14px 12px",
+      padding: "10px 10px",
       borderBottom: "1px solid #374151",
       fontSize: "13px",
       color: "#f9fafb",

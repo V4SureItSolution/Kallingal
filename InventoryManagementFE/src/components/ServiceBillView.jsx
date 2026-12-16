@@ -310,8 +310,8 @@ const ServiceBills = () => {
   };
 
   return (
-    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 3, mb: 3 }}>
+    <Container maxWidth="xl" sx={{ py: 1, px: 1 }}>
+      <Paper sx={{ p: 2, mb: 2 }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
           <Typography variant="h5" component="h1">
             Service Bills (HPS Only)

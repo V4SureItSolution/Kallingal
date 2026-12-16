@@ -468,7 +468,7 @@ const CustomerDetailsPage = () => {
         display: 'flex', 
         justifyContent: 'center', 
         alignItems: 'center', 
-        minHeight: '100vh',
+        minHeight: 'calc(100vh - 110px)',
         background: '#0f172a',
         color: '#f8fafc'
       }}>
@@ -491,19 +491,20 @@ const CustomerDetailsPage = () => {
   // Styles object matching standard app UI
   const styles = {
     container: {
-      padding: '24px',
+      padding: '6px 4px',
       color: '#f8fafc',
       fontFamily: "'Inter', sans-serif",
-      maxWidth: '1400px',
+      maxWidth: '100%',
       margin: '0 auto',
+      boxSizing: 'border-box',
     },
     header: {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: '24px',
+      marginBottom: '16px',
       flexWrap: 'wrap',
-      gap: '16px',
+      gap: '12px',
     },
     title: {
       fontSize: '28px',
@@ -553,16 +554,16 @@ const CustomerDetailsPage = () => {
     },
     card: {
       background: 'linear-gradient(145deg, #1e293b, #0f172a)',
-      borderRadius: '16px',
+      borderRadius: '12px',
       border: '1px solid #334155',
-      padding: '20px',
-      marginBottom: '24px',
+      padding: '16px',
+      marginBottom: '16px',
       boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
     },
     filterGrid: {
       display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-      gap: '16px',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+      gap: '12px',
     },
     input: {
       width: '100%',
@@ -589,9 +590,9 @@ const CustomerDetailsPage = () => {
     },
     tableContainer: {
       background: 'linear-gradient(145deg, #1e293b, #0f172a)',
-      borderRadius: '16px',
+      borderRadius: '12px',
       border: '1px solid #334155',
-      overflow: 'hidden',
+      overflowX: 'auto',
       boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
     },
     table: {
@@ -600,7 +601,7 @@ const CustomerDetailsPage = () => {
       fontSize: '13px',
     },
     th: {
-      padding: '14px 16px',
+      padding: '11px 12px',
       textAlign: 'left',
       fontSize: '12px',
       fontWeight: '700',

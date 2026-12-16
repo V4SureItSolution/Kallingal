@@ -519,7 +519,7 @@ const Warranty = () => {
         </head>
         <body>
           <div class="header">
-            <img src="/avva-logo.jpeg" alt="Avva Inventory Logo" style="max-width: 150px; margin-bottom: 10px;">
+            <img src="/kallingal-logo.jpeg" alt="Avva Inventory Logo" style="max-width: 150px; margin-bottom: 10px;">
             <h1>${companyDetails.name}</h1>
             <h2 style="color: #6b7280; font-size: 18px; margin-top: 0;">Warranty Report</h2>
           </div>
@@ -632,23 +632,25 @@ const Warranty = () => {
   // Styles
   const styles = {
     container: {
-      padding: "30px 40px",
+      padding: "16px 18px",
       backgroundColor: "#0a0c10",
-      minHeight: "100vh",
+      borderRadius: "12px",
+      boxSizing: "border-box",
+      width: "100%",
       color: "#e5e7eb",
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     },
     shopHeader: {
       backgroundColor: "#1f2937",
-      padding: "20px",
+      padding: "14px 18px",
       borderRadius: "8px",
       border: "1px solid #374151",
-      marginBottom: "20px",
+      marginBottom: "14px",
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
       flexWrap: "wrap",
-      gap: "15px",
+      gap: "12px",
     },
     shopInfo: {
       display: "flex",
@@ -701,10 +703,10 @@ const Warranty = () => {
     },
     searchCard: {
       backgroundColor: "#1f2937",
-      padding: "30px",
-      borderRadius: "12px",
+      padding: "18px 20px",
+      borderRadius: "10px",
       border: "1px solid #374151",
-      marginBottom: "30px",
+      marginBottom: "16px",
     },
     searchBox: {
       display: "flex",
@@ -769,9 +771,9 @@ const Warranty = () => {
     },
     billInfoCard: {
       backgroundColor: "#1f2937",
-      borderRadius: "12px",
-      padding: "25px",
-      marginBottom: "25px",
+      borderRadius: "10px",
+      padding: "16px 18px",
+      marginBottom: "16px",
       border: "1px solid #374151",
     },
     cardHeader: {
@@ -812,20 +814,19 @@ const Warranty = () => {
     },
     warrantyTableContainer: {
       backgroundColor: "#1f2937",
-      borderRadius: "12px",
-      padding: "25px",
-      marginBottom: "25px",
+      borderRadius: "10px",
+      padding: "16px 18px",
+      marginBottom: "16px",
       border: "1px solid #374151",
       overflowX: "auto",
     },
     warrantyTable: {
       width: "100%",
       borderCollapse: "collapse",
-      minWidth: "1000px",
     },
     th: {
       backgroundColor: "#374151",
-      padding: "12px",
+      padding: "10px 10px",
       textAlign: "left",
       fontSize: "12px",
       fontWeight: "600",
@@ -833,7 +834,7 @@ const Warranty = () => {
       borderBottom: "1px solid #4b5563",
     },
     td: {
-      padding: "12px",
+      padding: "10px 10px",
       borderBottom: "1px solid #374151",
       fontSize: "13px",
       color: "#f9fafb",

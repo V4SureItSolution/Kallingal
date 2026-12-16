@@ -54,6 +54,11 @@ export default function ItemsPage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [inventoryStats, setInventoryStats] = useState({
+    total_products: 0,
+    total_quantity: 0,
+    total_stock_value: 0,
+  });
 
   // Stock Group Management Modal
   const [showStockGroupModal, setShowStockGroupModal] = useState(false);
@@ -119,7 +124,7 @@ export default function ItemsPage() {
     };
   }, []);
 
-  // ================= LOAD STOCK GROUPS =================
+  // ================= LOAD STOCK GROUPS & STATS =================
   const loadStockGroups = useCallback(async () => {
     try {
       const res = await fetch(STOCK_GROUP_API_URL);
@@ -128,6 +133,21 @@ export default function ItemsPage() {
       setStockGroups(Array.isArray(data.items) ? data.items : []);
     } catch (err) {
       console.error("Error fetching stock groups:", err);
+    }
+  }, []);
+
+  const loadStatistics = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_URL}/statistics`);
+      if (!res.ok) return;
+      const data = await res.json();
+      setInventoryStats({
+        total_products: data.total_products || 0,
+        total_quantity: data.total_quantity || 0,
+        total_stock_value: data.total_stock_value || 0,
+      });
+    } catch (err) {
+      console.error("Error fetching product statistics:", err);
     }
   }, []);
 
@@ -180,6 +200,7 @@ export default function ItemsPage() {
           calculateAmount({ ...item, id: item.id })
         );
         setItems(processedItems);
+        loadStatistics();
       } catch (err) {
         console.error("Error fetching products:", err);
         showMessage("error", "Failed to load products");
@@ -187,7 +208,7 @@ export default function ItemsPage() {
         setLoading(false);
       }
     },
-    [itemsPerPage, search, selectedStockGroup, sortBy, sortDir, calculateAmount, showMessage]
+    [itemsPerPage, search, selectedStockGroup, sortBy, sortDir, calculateAmount, showMessage, loadStatistics]
   );
 
   // Initial load of stock groups
@@ -1234,10 +1255,10 @@ export default function ItemsPage() {
       width: "100%",
       maxWidth: "100%",
       boxSizing: "border-box",
-      padding: "24px",
+      padding: "16px 18px",
       backgroundColor: "#111827",
-      borderRadius: "10px",
-      minHeight: "calc(100vh - 100px)",
+      border: "1px solid #1f2937",
+      borderRadius: "12px",
       color: "#f9fafb",
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
       overflowX: "hidden",
@@ -1256,29 +1277,60 @@ export default function ItemsPage() {
       gap: "12px",
     },
     title: {
-      fontSize: "26px",
-      fontWeight: "600",
-      margin: 0,
+      fontSize: "24px",
+      fontWeight: "700",
+      margin: "0 0 4px 0",
       display: "flex",
       alignItems: "center",
       gap: "10px",
     },
+    subtitle: {
+      margin: 0,
+      fontSize: "13px",
+      color: "#94a3b8",
+    },
     refreshButton: {
-      background: "none",
-      border: "none",
-      color: "#9ca3af",
+      background: "#1e293b",
+      border: "1px solid #334155",
+      color: "#cbd5e1",
       cursor: "pointer",
       padding: "8px",
-      borderRadius: "6px",
+      borderRadius: "8px",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
+    },
+    kpiGrid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+      gap: "14px",
+      marginBottom: "18px",
+    },
+    kpiCard: {
+      background: "linear-gradient(145deg, #1e293b, #111827)",
+      border: "1px solid #334155",
+      borderRadius: "10px",
+      padding: "14px 16px",
+      boxSizing: "border-box",
+    },
+    kpiLabel: {
+      fontSize: "11.5px",
+      color: "#94a3b8",
+      fontWeight: "600",
+      textTransform: "uppercase",
+      letterSpacing: "0.4px",
+      marginBottom: "6px",
+    },
+    kpiValue: {
+      fontSize: "20px",
+      fontWeight: "700",
+      color: "#f8fafc",
     },
     tabBar: {
       display: "flex",
       gap: "10px",
       marginBottom: "20px",
-      borderBottom: "1px solid #374151",
+      borderBottom: "1px solid #334155",
       paddingBottom: "12px",
       flexWrap: "wrap",
     },
@@ -1289,18 +1341,19 @@ export default function ItemsPage() {
       padding: "9px 16px",
       height: "38px",
       boxSizing: "border-box",
-      borderRadius: "6px",
-      border: "1px solid #374151",
-      backgroundColor: "#1f2937",
-      color: "#d1d5db",
+      borderRadius: "8px",
+      border: "1px solid #334155",
+      backgroundColor: "#1e293b",
+      color: "#cbd5e1",
       cursor: "pointer",
       fontSize: "14px",
       fontWeight: "500",
     },
     tabBtnActive: {
-      backgroundColor: "#6366f1",
-      borderColor: "#6366f1",
+      background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+      borderColor: "#4f46e5",
       color: "#ffffff",
+      fontWeight: "600",
     },
     buttonGroup: {
       display: "flex",
@@ -1317,38 +1370,38 @@ export default function ItemsPage() {
       boxSizing: "border-box",
       margin: 0,
       padding: "0 14px",
-      borderRadius: "6px",
-      backgroundColor: "#1f2937",
-      color: "#f9fafb",
-      border: "1px solid #374151",
+      borderRadius: "8px",
+      backgroundColor: "#1e293b",
+      color: "#f8fafc",
+      border: "1px solid #334155",
       cursor: "pointer",
-      fontSize: "14px",
-      fontWeight: "500",
+      fontSize: "13.5px",
+      fontWeight: "600",
       lineHeight: 1,
       whiteSpace: "nowrap",
       transition: "all 0.2s",
     },
     primaryButton: {
-      backgroundColor: "#6366f1",
+      background: "linear-gradient(135deg, #6366f1, #4f46e5)",
       color: "#fff",
       border: "none",
     },
     groupButton: {
-      backgroundColor: "#0f766e",
+      background: "linear-gradient(135deg, #0d9488, #0f766e)",
       color: "#fff",
       border: "none",
     },
     saveButton: {
-      backgroundColor: "#16a34a",
+      background: "linear-gradient(135deg, #16a34a, #15803d)",
       color: "#fff",
       border: "none",
     },
     filterBar: {
       marginBottom: "18px",
       padding: "14px 16px",
-      backgroundColor: "#1f2937",
-      border: "1px solid #374151",
-      borderRadius: "8px",
+      backgroundColor: "#1e293b",
+      border: "1px solid #334155",
+      borderRadius: "10px",
       display: "flex",
       gap: "12px",
       alignItems: "center",
@@ -1375,10 +1428,10 @@ export default function ItemsPage() {
       height: "40px",
       boxSizing: "border-box",
       padding: "8px 12px 8px 38px",
-      backgroundColor: "#111827",
-      border: "1px solid #374151",
+      backgroundColor: "#0f172a",
+      border: "1px solid #334155",
       color: "#fff",
-      borderRadius: "6px",
+      borderRadius: "8px",
       fontSize: "14px",
       outline: "none",
     },
@@ -1386,10 +1439,10 @@ export default function ItemsPage() {
       height: "40px",
       boxSizing: "border-box",
       padding: "8px 12px",
-      backgroundColor: "#111827",
-      border: "1px solid #374151",
+      backgroundColor: "#0f172a",
+      border: "1px solid #334155",
       color: "#f9fafb",
-      borderRadius: "6px",
+      borderRadius: "8px",
       fontSize: "14px",
       minWidth: "185px",
       outline: "none",
@@ -1397,10 +1450,10 @@ export default function ItemsPage() {
     summaryPill: {
       marginLeft: "auto",
       padding: "8px 12px",
-      backgroundColor: "#111827",
-      border: "1px solid #374151",
-      borderRadius: "6px",
-      color: "#9ca3af",
+      backgroundColor: "#0f172a",
+      border: "1px solid #334155",
+      borderRadius: "8px",
+      color: "#94a3b8",
       fontSize: "13px",
       whiteSpace: "nowrap",
       boxSizing: "border-box",
@@ -1410,23 +1463,25 @@ export default function ItemsPage() {
       maxWidth: "100%",
       boxSizing: "border-box",
       overflowX: "auto",
-      borderRadius: "8px",
-      border: "1px solid #374151",
-      backgroundColor: "#1f2937",
+      borderRadius: "10px",
+      border: "1px solid #334155",
+      backgroundColor: "#0f172a",
     },
     table: {
       width: "100%",
       borderCollapse: "collapse",
-      backgroundColor: "#1f2937",
-      minWidth: "1550px",
+      backgroundColor: "#0f172a",
+      minWidth: "1120px",
     },
     th: {
-      backgroundColor: "#374151",
-      padding: "12px",
+      backgroundColor: "#1e293b",
+      padding: "10px 10px",
       textAlign: "left",
-      color: "#f3f4f6",
+      color: "#e2e8f0",
       fontWeight: "600",
-      fontSize: "13px",
+      fontSize: "12px",
+      letterSpacing: "0.3px",
+      borderBottom: "2px solid #334155",
       whiteSpace: "nowrap",
     },
     thSortable: {
@@ -1434,10 +1489,10 @@ export default function ItemsPage() {
       userSelect: "none",
     },
     td: {
-      padding: "11px 12px",
-      borderTop: "1px solid #374151",
-      color: "#f9fafb",
-      fontSize: "13.5px",
+      padding: "9px 10px",
+      borderTop: "1px solid #1e293b",
+      color: "#f8fafc",
+      fontSize: "13px",
       whiteSpace: "nowrap",
     },
     actionButtons: {
@@ -1447,26 +1502,26 @@ export default function ItemsPage() {
       alignItems: "center",
     },
     editButton: {
-      background: "none",
-      border: "none",
+      background: "rgba(99, 102, 241, 0.12)",
+      border: "1px solid rgba(99, 102, 241, 0.3)",
       cursor: "pointer",
       padding: "6px",
-      borderRadius: "4px",
+      borderRadius: "6px",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       color: "#818cf8",
     },
     deleteButton: {
-      background: "none",
-      border: "none",
+      background: "rgba(239, 68, 68, 0.12)",
+      border: "1px solid rgba(239, 68, 68, 0.3)",
       cursor: "pointer",
       padding: "6px",
-      borderRadius: "4px",
+      borderRadius: "6px",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      color: "#ef4444",
+      color: "#f87171",
     },
     message: {
       padding: "12px 20px",
@@ -2163,15 +2218,20 @@ export default function ItemsPage() {
 
       {/* Header */}
       <div style={styles.header}>
-        <div style={styles.headerTitle}>
-          <h1 style={styles.title}>📦 Products Inventory</h1>
-          <button
-            style={styles.refreshButton}
-            onClick={handleRefresh}
-            title="Refresh"
-          >
-            <RefreshCw size={18} />
-          </button>
+        <div>
+          <div style={styles.headerTitle}>
+            <h1 style={styles.title}>📦 Products Inventory</h1>
+            <button
+              style={styles.refreshButton}
+              onClick={handleRefresh}
+              title="Refresh"
+            >
+              <RefreshCw size={16} />
+            </button>
+          </div>
+          <p style={styles.subtitle}>
+            Kallingal Timbers &amp; Furniture • Manage product codes, stock groups, valuation rates &amp; reports
+          </p>
         </div>
 
         <div style={styles.buttonGroup}>
@@ -2263,6 +2323,28 @@ export default function ItemsPage() {
         <StockGroupSummary stockGroups={stockGroups} />
       ) : (
         <>
+          {/* KPI Summary Strip */}
+          <div style={styles.kpiGrid}>
+            <div style={{ ...styles.kpiCard, borderLeft: "4px solid #6366f1" }}>
+              <div style={styles.kpiLabel}>Total Products</div>
+              <div style={styles.kpiValue}>{inventoryStats.total_products}</div>
+            </div>
+            <div style={{ ...styles.kpiCard, borderLeft: "4px solid #0ea5e9" }}>
+              <div style={styles.kpiLabel}>Total Stock Qty</div>
+              <div style={styles.kpiValue}>{inventoryStats.total_quantity}</div>
+            </div>
+            <div style={{ ...styles.kpiCard, borderLeft: "4px solid #16a34a" }}>
+              <div style={styles.kpiLabel}>Total Stock Value</div>
+              <div style={{ ...styles.kpiValue, color: "#4ade80" }}>
+                ₹{formatINR(inventoryStats.total_stock_value)}
+              </div>
+            </div>
+            <div style={{ ...styles.kpiCard, borderLeft: "4px solid #14b8a6" }}>
+              <div style={styles.kpiLabel}>Stock Groups</div>
+              <div style={styles.kpiValue}>{stockGroups.length}</div>
+            </div>
+          </div>
+
           {/* Search, Stock Group Filter, Sort Controls */}
           <div style={styles.filterBar}>
             <div style={styles.searchWrapper}>
@@ -2456,7 +2538,9 @@ export default function ItemsPage() {
                         </td>
 
                         <td style={{ ...styles.td, textAlign: "right" }}>
-                          ₹{formatINR(item.stockRate)}
+                          {Number(item.stockRate) > 0
+                            ? `₹${formatINR(item.stockRate)}`
+                            : "—"}
                         </td>
 
                         <td style={{ ...styles.td, textAlign: "right" }}>
@@ -2467,11 +2551,13 @@ export default function ItemsPage() {
                           style={{
                             ...styles.td,
                             textAlign: "right",
-                            color: "#4ade80",
+                            color: Number(item.stockRate) > 0 ? "#4ade80" : "#9ca3af",
                             fontWeight: "600",
                           }}
                         >
-                          ₹{formatINR(item.stockValue)}
+                          {Number(item.stockRate) > 0
+                            ? `₹${formatINR(item.stockValue)}`
+                            : "—"}
                         </td>
 
                         <td style={styles.td}>

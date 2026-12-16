@@ -605,19 +605,20 @@ const SupplierPage = () => {
   // ================= DARK STYLES (Matching Dashboard) =================
   const styles = {
     container: {
-      padding: "24px",
+      padding: "6px 4px",
       backgroundColor: "#0f172a",  // Dark navy background like dashboard
-      minHeight: "100vh",
       color: "#e2e8f0",
+      width: "100%",
+      boxSizing: "border-box",
       fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     },
     header: {
-      marginBottom: "32px",
+      marginBottom: "18px",
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
       flexWrap: "wrap",
-      gap: "16px",
+      gap: "12px",
     },
     headerTitle: {
       display: "flex",
@@ -701,9 +702,9 @@ const SupplierPage = () => {
     },
     tableContainer: {
       overflowX: "auto",
-      borderRadius: "16px",
+      borderRadius: "12px",
       border: "1px solid #334155",
-      marginTop: "20px",
+      marginTop: "14px",
       backgroundColor: "#1e293b",
       boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
     },
@@ -711,24 +712,23 @@ const SupplierPage = () => {
       width: "100%",
       borderCollapse: "collapse",
       backgroundColor: "#1e293b",
-      minWidth: "1200px",
     },
     th: {
       backgroundColor: "#0f172a",
-      padding: "16px",
+      padding: "11px 12px",
       textAlign: "left",
       color: "#94a3b8",
       fontWeight: "500",
-      fontSize: "13px",
+      fontSize: "12.5px",
       letterSpacing: "0.3px",
       textTransform: "uppercase",
       borderBottom: "2px solid #334155",
     },
     td: {
-      padding: "14px 16px",
+      padding: "11px 12px",
       borderBottom: "1px solid #334155",
       color: "#e2e8f0",
-      fontSize: "14px",
+      fontSize: "13.5px",
     },
     emptyState: {
       textAlign: "center",

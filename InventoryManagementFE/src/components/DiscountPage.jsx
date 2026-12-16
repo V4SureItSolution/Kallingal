@@ -306,21 +306,20 @@ const DiscountPage = () => {
 
   const styles = {
     container: {
-      padding: '24px',
+      padding: '6px 4px',
       color: '#f8fafc',
       fontFamily: "'Inter', sans-serif",
-      maxWidth: '1400px',
+      maxWidth: '100%',
       margin: '0 auto',
-      minHeight: '100vh',
       boxSizing: 'border-box',
     },
     header: {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: '24px',
+      marginBottom: '16px',
       flexWrap: 'wrap',
-      gap: '16px',
+      gap: '12px',
     },
     title: {
       fontSize: '28px',
@@ -353,15 +352,15 @@ const DiscountPage = () => {
     },
     grid: {
       display: 'grid',
-      gridTemplateColumns: '1fr 340px',
-      gap: '24px',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+      gap: '16px',
       alignItems: 'start',
     },
     card: {
       background: 'linear-gradient(145deg, #1e293b, #0f172a)',
-      borderRadius: '16px',
+      borderRadius: '12px',
       border: '1px solid #334155',
-      overflow: 'hidden',
+      overflowX: 'auto',
       boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
     },
     table: {

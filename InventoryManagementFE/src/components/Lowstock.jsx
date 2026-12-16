@@ -336,9 +336,11 @@ export default function LowStockPage() {
   // ================= STYLES =================
   const styles = {
     container: {
-      padding: "60px",
+      padding: "16px 18px",
       backgroundColor: "#111827",
-      minHeight: "100vh",
+      borderRadius: "12px",
+      boxSizing: "border-box",
+      width: "100%",
       color: "#f9fafb",
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     },
@@ -346,7 +348,9 @@ export default function LowStockPage() {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: "25px",
+      flexWrap: "wrap",
+      gap: "12px",
+      marginBottom: "16px",
     },
     headerTitle: {
       display: "flex",
@@ -474,25 +478,24 @@ export default function LowStockPage() {
       overflowX: "auto",
       borderRadius: "8px",
       border: "1px solid #374151",
-      marginBottom: "20px",
+      marginBottom: "14px",
     },
     table: {
       width: "100%",
       borderCollapse: "collapse",
       backgroundColor: "#1f2937",
-      minWidth: "1000px",
     },
     th: {
       backgroundColor: "#374151",
-      padding: "12px",
+      padding: "10px 12px",
       textAlign: "left",
       color: "#f3f4f6",
       fontWeight: "500",
-      fontSize: "13px",
+      fontSize: "12.5px",
       whiteSpace: "nowrap",
     },
     td: {
-      padding: "12px",
+      padding: "10px 12px",
       borderTop: "1px solid #374151",
     },
     lowStockIndicator: {

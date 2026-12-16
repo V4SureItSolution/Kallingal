@@ -902,7 +902,7 @@ const QuotationPage = () => {
         </head>
         <body>
           <div class="header">
-            <img src="/avva-logo.jpeg" class="company-logo" alt="Avva Inventory Logo">
+            <img src="/kallingal-logo.jpeg" class="company-logo" alt="Avva Inventory Logo">
             <div class="company-name">Kallingal Timbers & Furniture</div>
             <div class="company-details">EP 17/445B, THUVAKKAD, PATHAPPIRIYAM PO, EDAVANNA, MANJERI, MALAPPURAM, KERALA 676123</div>
             <div class="company-details">Phone:  | Email: furniturekallingal@gmail.com | GST: </div>
@@ -1254,7 +1254,7 @@ const QuotationPage = () => {
             <div style={styles.modalContent}>
               {/* Company Header */}
               <div style={styles.viewCompanyHeader}>
-                <img src="/avva-logo.jpeg" alt="Avva Inventory Logo" style={{ maxWidth: '120px', marginBottom: '10px' }} />
+                <img src="/kallingal-logo.jpeg" alt="Avva Inventory Logo" style={{ maxWidth: '120px', marginBottom: '10px' }} />
                 <h3 style={{ color: '#3b82f6', margin: 0 }}>{companyDetails.name}</h3>
                 <p style={{ margin: '5px 0', color: '#94a3b8' }}>{companyDetails.address}</p>
                 <p style={{ margin: 0, color: '#94a3b8' }}>Phone: {companyDetails.phone} | Email: {companyDetails.email}</p>
@@ -1708,17 +1708,21 @@ const QuotationPage = () => {
 
 const styles = {
   container: {
-    padding: "30px",
+    padding: "16px 18px",
     color: "#fff",
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     backgroundColor: "#0b1120",
-    minHeight: "100vh",
+    borderRadius: "12px",
+    boxSizing: "border-box",
+    width: "100%",
   },
   header: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: "24px",
+    flexWrap: "wrap",
+    gap: "12px",
+    marginBottom: "16px",
   },
   headerLeft: {
     flex: 1,
@@ -1771,10 +1775,10 @@ const styles = {
   },
   filterBar: {
     display: "grid",
-    gridTemplateColumns: "2fr 1fr 1fr 1fr auto",
-    gap: "12px",
-    marginBottom: "20px",
-    padding: "16px",
+    gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
+    gap: "10px",
+    marginBottom: "14px",
+    padding: "12px 14px",
     backgroundColor: "#1e293b",
     borderRadius: "8px",
     border: "1px solid #334155",

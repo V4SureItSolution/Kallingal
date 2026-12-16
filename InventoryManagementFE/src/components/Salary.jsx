@@ -399,7 +399,7 @@ const Salary = () => {
   ];
 
   return (
-    <div style={{ color: '#f8fafc', paddingBottom: '50px', fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ color: '#f8fafc', paddingBottom: '16px', fontFamily: "'Inter', system-ui, sans-serif" }}>
       {/* Dynamic Global Styles */}
       <style>{`
         @keyframes fadeIn {

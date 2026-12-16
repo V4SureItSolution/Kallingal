@@ -438,19 +438,20 @@ const ItemsListPage = () => {
   // Dark theme styles matching Dashboard
   const styles = {
     container: {
-      padding: '24px',
+      padding: '6px 4px',
       backgroundColor: '#0f172a',
-      minHeight: '100vh',
       color: '#e2e8f0',
+      width: '100%',
+      boxSizing: 'border-box',
       fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     },
     header: {
-      marginBottom: '32px',
+      marginBottom: '18px',
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
       flexWrap: 'wrap',
-      gap: '16px',
+      gap: '12px',
     },
     titleSection: {
       flex: 1,
@@ -489,9 +490,9 @@ const ItemsListPage = () => {
     },
     filtersCard: {
       backgroundColor: '#1e293b',
-      borderRadius: '16px',
-      padding: '24px',
-      marginBottom: '24px',
+      borderRadius: '12px',
+      padding: '16px 18px',
+      marginBottom: '16px',
       boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
       border: '1px solid #334155',
     },
@@ -581,8 +582,8 @@ const ItemsListPage = () => {
     },
     tableContainer: {
       backgroundColor: '#1e293b',
-      borderRadius: '16px',
-      overflow: 'hidden',
+      borderRadius: '12px',
+      overflowX: 'auto',
       boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
       border: '1px solid #334155',
     },
@@ -592,10 +593,10 @@ const ItemsListPage = () => {
     },
     th: {
       textAlign: 'left',
-      padding: '16px',
+      padding: '11px 12px',
       backgroundColor: '#0f172a',
       color: '#94a3b8',
-      fontSize: '13px',
+      fontSize: '12.5px',
       fontWeight: '500',
       textTransform: 'uppercase',
       letterSpacing: '0.5px',

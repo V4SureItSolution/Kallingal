@@ -11,6 +11,13 @@ from app.models.stock_movement import StockMovement
 
 stock_group_bp = Blueprint("stock_group_bp", __name__)
 
+DEFAULT_COMPANY = {
+    "name": "Kallingal Timbers & Furniture",
+    "address": "EP 17/445B, THUVAKKAD, PATHAPPIRIYAM PO, EDAVANNA, MANJERI, MALAPPURAM, KERALA 676123",
+    "phone": "",
+    "email": "furniturekallingal@gmail.com",
+}
+
 
 def _parse_date(value, fallback):
     """Parse YYYY-MM-DD date string or return fallback date."""
@@ -124,7 +131,9 @@ def get_stock_group_summary():
         to_date_end = datetime(to_date.year, to_date.month, to_date.day, 23, 59, 59)
 
         selected_group = None
-        query = Product.query.options(joinedload(Product.stock_group_obj))
+        query = Product.query.options(joinedload(Product.stock_group_obj)).outerjoin(
+            StockGroup, Product.stock_group_id == StockGroup.id
+        )
 
         if stock_group_param and stock_group_param.lower() != "all":
             if stock_group_param.lower() == "uncategorized":
@@ -146,12 +155,16 @@ def get_stock_group_summary():
 
         query = query.filter(
             db.or_(Product.created_at.is_(None), Product.created_at <= to_date_end)
-        ).order_by(Product.product_code.asc(), Product.name.asc())
+        ).order_by(
+            func.coalesce(StockGroup.name, "Uncategorized").asc(),
+            Product.product_code.asc(),
+            Product.name.asc(),
+        )
 
         products = query.all()
         product_ids = [p.id for p in products]
 
-        # Sum movements occurring after to_date_end so closing stock = current_qty - post_delta
+        # Sum stock movements after to_date_end so historical closing balance = current_qty - post_delta
         post_deltas = {}
         if product_ids:
             rows = (
@@ -171,15 +184,27 @@ def get_stock_group_summary():
         items = []
         total_quantity = 0
         total_value = 0.0
+        valued_products = 0
+        unvalued_products = 0
 
         for product in products:
             current_qty = int(product.quantity or 0)
             closing_qty = max(0, current_qty - post_deltas.get(product.id, 0))
-            rate = round(float(product.stock_rate or 0), 2)
-            value = round(closing_qty * rate, 2)
             unit = product.unit or "NOS"
             code = (product.product_code or "").strip()
-            particulars = f"{code} {product.name}".strip() if code else product.name
+            particulars = f"{code} \u2013 {product.name}".strip() if code else product.name
+
+            raw_rate = product.stock_rate
+            rate_available = raw_rate is not None and float(raw_rate) > 0
+            if rate_available:
+                rate = round(float(raw_rate), 2)
+                value = round(closing_qty * rate, 2)
+                total_value += value
+                valued_products += 1
+            else:
+                rate = None
+                value = None
+                unvalued_products += 1
 
             items.append({
                 "productId": product.id,
@@ -191,12 +216,12 @@ def get_stock_group_summary():
                 "unit": unit,
                 "quantity": closing_qty,
                 "quantityDisplay": f"{closing_qty} {unit}",
+                "rateAvailable": rate_available,
                 "rate": rate,
                 "value": value,
             })
 
             total_quantity += closing_qty
-            total_value += value
 
         company = (
             Company.query.filter_by(deleted_at=None, is_active=True)
@@ -212,16 +237,17 @@ def get_stock_group_summary():
 
         company_info = {
             "id": company.id if company else None,
-            "name": company.name if company else "",
-            "address": company.address if company else "",
-            "email": (company.email or "") if company else "",
-            "phone": (company.phone or "") if company else "",
+            "name": (company.name if company and company.name else DEFAULT_COMPANY["name"]),
+            "address": (company.address if company and company.address else DEFAULT_COMPANY["address"]),
+            "email": (company.email if company and company.email else DEFAULT_COMPANY["email"]),
+            "phone": (company.phone if company and company.phone else DEFAULT_COMPANY["phone"]),
         }
 
         return jsonify({
             "company": company_info,
             "report": {
                 "reportName": "Stock Group Summary",
+                "reportType": "Closing Balance",
                 "stockGroupId": selected_group_id,
                 "stockGroupName": selected_group_name,
                 "fromDate": from_date.isoformat(),
@@ -232,6 +258,8 @@ def get_stock_group_summary():
                 "totalProducts": len(items),
                 "totalQuantity": total_quantity,
                 "totalValue": round(total_value, 2),
+                "valuedProducts": valued_products,
+                "unvaluedProducts": unvalued_products,
             },
         }), 200
     except Exception as e:

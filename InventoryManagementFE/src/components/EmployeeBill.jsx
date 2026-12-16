@@ -300,9 +300,9 @@ const RecentBills = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <Container maxWidth="xl" sx={{ py: 3 }}>
+      <Container maxWidth="xl" sx={{ py: 1, px: 1 }}>
         {/* Header */}
-        <Paper sx={{ p: 3, mb: 3, background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`, color: 'white' }}>
+        <Paper sx={{ p: 2, mb: 2, background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`, color: 'white' }}>
           <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap">
             <Box>
               <Typography variant="h4" gutterBottom display="flex" alignItems="center" gap={1}>

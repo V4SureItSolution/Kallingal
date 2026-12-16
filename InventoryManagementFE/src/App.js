@@ -36,6 +36,7 @@ import CustomerPage from "./components/Customer";
 import EmployeeBill from "./components/EmployeeBill";
 import Warranty from "./components/Warranty";
 import PaymentTracking from "./components/PaymentTracking";
+import StockGroupSummaryPage from "./components/StockGroupSummaryPage";
 
 function Layout() {
   const location = useLocation();
@@ -51,8 +52,11 @@ function Layout() {
 
   const contentStyle = {
     marginLeft: hideLayout ? "0" : isOpen ? "220px" : "70px",
-    padding: hideLayout ? "0" : "80px 20px 20px 20px",
+    width: hideLayout ? "100%" : isOpen ? "calc(100% - 220px)" : "calc(100% - 70px)",
+    padding: hideLayout ? "0" : "74px 16px 16px 16px",
     minHeight: "100vh",
+    boxSizing: "border-box",
+    overflowX: "hidden",
     background: "#0f172a", // Solid dark background (no white)
     transition: "all 0.3s ease",
   };
@@ -98,6 +102,7 @@ function Layout() {
           <Route path="/serviceBillView" element={<ServiceBillView />} />
           <Route path="/warranty" element={<Warranty />} />
           <Route path="/paymenttracking" element={<PaymentTracking />} />
+          <Route path="/stock-group-summary" element={<StockGroupSummaryPage />} />
         </Routes>
       </div>
     </>

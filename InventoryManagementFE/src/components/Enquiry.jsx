@@ -674,12 +674,12 @@ const EnquiryPage = () => {
 
 // ─────────────────────── Styles ───────────────────────
 const pageStyles = {
-  container: { padding: "0", animation: "fadeIn 0.4s ease", color: "#fff", minHeight: "100vh" },
+  container: { padding: "4px", animation: "fadeIn 0.4s ease", color: "#fff", width: "100%", boxSizing: "border-box" },
   pageHeader: {
     display: "flex", justifyContent: "space-between", alignItems: "flex-start",
-    marginBottom: 28, flexWrap: "wrap", gap: 12,
+    marginBottom: 18, flexWrap: "wrap", gap: 12,
   },
-  title: { margin: 0, fontSize: 28, fontWeight: 800, color: "#fff", letterSpacing: "-0.5px" },
+  title: { margin: 0, fontSize: 26, fontWeight: 800, color: "#fff", letterSpacing: "-0.5px" },
   subtitle: { margin: "4px 0 0", color: "#6b7280", fontSize: 14 },
   addBtn: {
     display: "flex", alignItems: "center", background: "linear-gradient(135deg, #4da6ff, #a855f7)",
@@ -687,7 +687,7 @@ const pageStyles = {
     padding: "11px 22px", fontWeight: 700, fontSize: 14,
     boxShadow: "0 4px 15px rgba(77,166,255,0.3)", transition: "transform 0.2s, box-shadow 0.2s",
   },
-  statsGrid: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 },
+  statsGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, marginBottom: 18 },
   statCard: {
     background: "rgba(255,255,255,0.05)", borderRadius: 14, padding: "18px 20px",
     display: "flex", flexDirection: "column", gap: 4, textAlign: "center",
